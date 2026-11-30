@@ -41,5 +41,6 @@ jobs:
             echo "No telemetry changes to commit"
           else
             git commit -m "${{ steps.run_audit.outputs.commit_msg }}"
+            git pull --rebase origin main
             git push origin main
           fi

@@ -1,8 +1,9 @@
 # Core Data & Analytics
-pandas>=2.0.0
-numpy>=1.24.0
+pandas>=2.0.0,<3.0
+numpy>=1.24.0,<2.0
 scipy>=1.10.0
 openpyxl>=3.1.0
+pyyaml>=6.0.1
 
 # Database
 duckdb>=1.0.0

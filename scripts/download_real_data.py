@@ -10,16 +10,25 @@ os.makedirs(DATA_DIR, exist_ok=True)
 
 CSV_OUTPUT_PATH = os.path.join(DATA_DIR, "online_retail_II.csv")
 
-# Known primary and mirror URLs for UCI Online Retail II (2009-2011) or UCI Online Retail
+# Known primary and mirror URLs for UCI Online Retail (541,909 rows, 2010-2011) and Online Retail II
 URLS = [
-    # UCI direct zip
-    "https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip",
-    # UCI single year zip as fallback if multi-year 502 fails
+    # UCI Online Retail (matching 541,909 transactions, CustomerID/UnitPrice/InvoiceNo schema)
     "https://archive.ics.uci.edu/static/public/352/online+retail.zip",
-    # Reliable GitHub mirror of clean Online Retail II / Online Retail CSV
+    # UCI Online Retail II as fallback (normalized to CustomerID/UnitPrice/InvoiceNo)
+    "https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip",
+    # GitHub mirrors
     "https://raw.githubusercontent.com/datagy/data/main/online_retail_II.csv",
     "https://raw.githubusercontent.com/datasets/online-retail-dataset/master/data/online_retail.csv"
 ]
+
+COLUMN_ALIASES = {
+    "Customer ID": "CustomerID",
+    "Price": "UnitPrice",
+    "Invoice": "InvoiceNo",
+}
+
+def _normalize_schema(df):
+    return df.rename(columns=COLUMN_ALIASES)
 
 def download_and_extract():
     if os.path.exists(CSV_OUTPUT_PATH) and os.path.getsize(CSV_OUTPUT_PATH) > 1000000:
@@ -28,7 +37,6 @@ def download_and_extract():
 
     print("Attempting to download real retail dataset...")
     success = False
-    downloaded_file = None
 
     for url in URLS:
         try:
@@ -47,27 +55,26 @@ def download_and_extract():
                                 excel_path = os.path.join(DATA_DIR, fname)
                                 z.extract(fname, DATA_DIR)
                                 print(f"Extracted Excel file: {excel_path}. Converting to CSV...")
-                                # Load both sheets if Online Retail II has 2 sheets
                                 xl = pd.ExcelFile(excel_path)
-                                sheet_dfs = []
-                                for sheet in xl.sheet_names:
-                                    print(f"  Reading sheet: {sheet}")
-                                    sheet_dfs.append(pd.read_excel(xl, sheet_name=sheet))
+                                target_sheets = [s for s in xl.sheet_names if "2010-2011" in s] or xl.sheet_names
+                                sheet_dfs = [_normalize_schema(pd.read_excel(xl, sheet_name=sheet)) for sheet in target_sheets]
                                 combined = pd.concat(sheet_dfs, ignore_index=True)
                                 combined.to_csv(CSV_OUTPUT_PATH, index=False)
-                                print(f"Saved combined CSV: {CSV_OUTPUT_PATH} with {len(combined):,} rows")
+                                print(f"Saved normalized CSV: {CSV_OUTPUT_PATH} with {len(combined):,} rows")
                                 success = True
                                 break
                             elif fname.endswith(".csv"):
                                 z.extract(fname, DATA_DIR)
                                 extracted_csv = os.path.join(DATA_DIR, fname)
-                                if extracted_csv != CSV_OUTPUT_PATH:
-                                    os.replace(extracted_csv, CSV_OUTPUT_PATH)
+                                df_csv = _normalize_schema(pd.read_csv(extracted_csv))
+                                df_csv.to_csv(CSV_OUTPUT_PATH, index=False)
+                                if extracted_csv != CSV_OUTPUT_PATH and os.path.exists(extracted_csv):
+                                    os.remove(extracted_csv)
                                 success = True
                                 break
                 elif url.endswith(".csv"):
-                    with open(CSV_OUTPUT_PATH, "wb") as f:
-                        f.write(content)
+                    df_csv = _normalize_schema(pd.read_csv(io.BytesIO(content)))
+                    df_csv.to_csv(CSV_OUTPUT_PATH, index=False)
                     success = True
                     break
                 
