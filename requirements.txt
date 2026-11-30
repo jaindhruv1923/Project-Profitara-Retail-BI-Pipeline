@@ -17,7 +17,7 @@ shap>=0.44.0
 # Visualization & Dashboard
 streamlit>=1.32.0
 plotly>=5.18.0
-matplotlib>=3.8.0
+matplotlib>=3.11.2
 
 # Testing & Utilities
 pytest>=8.0.0
