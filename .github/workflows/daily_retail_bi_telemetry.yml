@@ -34,8 +34,8 @@ jobs:
 
       - name: Commit and Push Daily Audit Ledger
         run: |
-          git config user.name "Dhruv Jain"
-          git config user.email "jaindhruv1923@gmail.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/DAILY_RETAIL_BI_AUDIT.md docs/telemetry_ledger.json
           if git diff --staged --quiet; then
             echo "No telemetry changes to commit"
