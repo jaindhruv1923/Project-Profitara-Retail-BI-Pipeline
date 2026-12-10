@@ -12,6 +12,19 @@ QA_CSV_PATH = "QA_PAIRS_TO_REVIEW.csv"
 OUTPUT_REPORT_PATH = os.path.join("reports", "agent_evaluation_results.csv")
 
 def evaluate_agent():
+    """Evaluates the analyst agent against human-reviewed QA pairs.
+
+    Reads reference QA pairs from QA_CSV_PATH, executes both reference
+    SQL queries and agent-generated SQL queries against DuckDB, and compares
+    the outputs. Saves the detailed evaluation report to OUTPUT_REPORT_PATH.
+
+    Returns:
+        float | None: Accuracy percentage of matching execution results across
+        reviewed pairs, or None if no reviewed pairs are available.
+
+    Edge Cases:
+        Exits the process with status code 1 if QA_CSV_PATH does not exist.
+    """
     if not os.path.exists(QA_CSV_PATH):
         print(f"Error: {QA_CSV_PATH} not found.")
         sys.exit(1)
