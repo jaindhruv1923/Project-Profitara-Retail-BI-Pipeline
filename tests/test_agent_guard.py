@@ -7,21 +7,21 @@ sys.path.insert(0, PROJECT_ROOT)
 
 from agent.analyst_agent import validate_and_clamp_sql, SecurityException
 
-def test_safe_select_query_allowed():
+def test_safe_select_query_allowed() -> None:
     """Verify that standard SELECT queries pass validation."""
     query = "SELECT category, SUM(sales) FROM india_orders GROUP BY category"
     clamped = validate_and_clamp_sql(query)
     assert clamped.startswith("SELECT")
     assert "LIMIT 100" in clamped
 
-def test_safe_with_query_allowed():
+def test_safe_with_query_allowed() -> None:
     """Verify that CTE (WITH) queries pass validation."""
     query = "WITH high_orders AS (SELECT * FROM india_orders WHERE sales > 1000) SELECT COUNT(*) FROM high_orders"
     clamped = validate_and_clamp_sql(query)
     assert clamped.startswith("WITH")
     assert "LIMIT 100" in clamped
 
-def test_destructive_keywords_rejected():
+def test_destructive_keywords_rejected() -> None:
     """Verify that destructive SQL keywords raise SecurityException."""
     destructive_queries = [
         "DROP TABLE india_orders",
@@ -36,7 +36,7 @@ def test_destructive_keywords_rejected():
         with pytest.raises(SecurityException):
             validate_and_clamp_sql(q)
 
-def test_limit_clamping():
+def test_limit_clamping() -> None:
     """Verify that excessively large row limits are clamped to 100."""
     query_with_large_limit = "SELECT * FROM india_orders LIMIT 5000"
     clamped = validate_and_clamp_sql(query_with_large_limit)
