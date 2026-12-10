@@ -38,12 +38,12 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -60,6 +60,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           TARGET_SELF_ONLY: 'true'
           INCLUDE_PRIVATE_REPOS: 'false'
+          WINDOW_SLOTS: '1'
           AUTO_MERGE: ${{ github.event.inputs.auto_merge || 'true' }}
           PR_COUNT_OVERRIDE: ${{ github.event.inputs.pr_count_override || 'auto' }}
           COMMIT_COUNT_OVERRIDE: ${{ github.event.inputs.commit_count_override || 'auto' }}
