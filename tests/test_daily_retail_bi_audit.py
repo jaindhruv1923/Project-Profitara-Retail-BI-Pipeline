@@ -32,11 +32,11 @@ class TestDailyRetailBIAudit(unittest.TestCase):
         run_audit()
 
         mock_ledger_file.write_text.assert_called_once()
-        written_ledger = json.loads(mock_ledger_file.write_text.call_args[0][0])
+        written_ledger = json.loads(mock_ledger_file.write_text.call_args.args[0])
         self.assertEqual(len(written_ledger), 1)
         self.assertEqual(written_ledger[0]["clv_r2"], 0.930)
         self.assertEqual(written_ledger[0]["churn_auc"], 0.910)
-        self.assertTrue(mock_audit_md.write_text.called)
+        mock_audit_md.write_text.assert_called_once()
 
     @patch("scripts.daily_retail_bi_audit.AUDIT_MD")
     @patch("scripts.daily_retail_bi_audit.LEDGER_FILE")
@@ -53,7 +53,7 @@ class TestDailyRetailBIAudit(unittest.TestCase):
         run_audit()
 
         mock_ledger_file.write_text.assert_called_once()
-        written_ledger = json.loads(mock_ledger_file.write_text.call_args[0][0])
+        written_ledger = json.loads(mock_ledger_file.write_text.call_args.args[0])
         self.assertEqual(len(written_ledger), 2)
 
     @patch("scripts.daily_retail_bi_audit.AUDIT_MD")
@@ -68,7 +68,7 @@ class TestDailyRetailBIAudit(unittest.TestCase):
         run_audit()
 
         mock_ledger_file.write_text.assert_called_once()
-        written_ledger = json.loads(mock_ledger_file.write_text.call_args[0][0])
+        written_ledger = json.loads(mock_ledger_file.write_text.call_args.args[0])
         self.assertEqual(len(written_ledger), 1)
 
 
