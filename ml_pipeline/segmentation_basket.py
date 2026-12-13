@@ -149,10 +149,10 @@ def evaluate_kmeans(rfm):
     axes[1].legend()
 
     plt.tight_layout()
-    chart_p = os.path.join(OUTPUT_DIR, "figures", "kmeans_elbow_silhouette.png")
-    plt.savefig(chart_p, dpi=150)
+    chart_path = os.path.join(OUTPUT_DIR, "figures", "kmeans_elbow_silhouette.png")
+    plt.savefig(chart_path, dpi=150)
     plt.close()
-    print(f"[Segmentation] Saved K-Means evaluation plot to: {chart_p}")
+    print(f"[Segmentation] Saved K-Means evaluation plot to: {chart_path}")
 
     # Fit Chosen k=4 model for operational business segmentation
     best_k = 4
@@ -178,19 +178,19 @@ def evaluate_kmeans(rfm):
     actions_map = {}
 
     for idx, row in ranked.iterrows():
-        c_id = int(row["cluster"])
+        cluster_id = int(row["cluster"])
         if idx == 0:
-            labels_map[c_id] = "Champions & VIPs"
-            actions_map[c_id] = "Exclusive loyalty perks, early access, no heavy discounting"
+            labels_map[cluster_id] = "Champions & VIPs"
+            actions_map[cluster_id] = "Exclusive loyalty perks, early access, no heavy discounting"
         elif idx == 1:
-            labels_map[c_id] = "Loyal & Steady Buyers"
-            actions_map[c_id] = "Cross-sell relevant categories, subscription/recurring reminders"
+            labels_map[cluster_id] = "Loyal & Steady Buyers"
+            actions_map[cluster_id] = "Cross-sell relevant categories, subscription/recurring reminders"
         elif idx == 2:
-            labels_map[c_id] = "At-Risk / Lapsing Spenders"
-            actions_map[c_id] = "Targeted win-back outreach, proactive survey on why inactive"
+            labels_map[cluster_id] = "At-Risk / Lapsing Spenders"
+            actions_map[cluster_id] = "Targeted win-back outreach, proactive survey on why inactive"
         else:
-            labels_map[c_id] = "Hibernating / Low-Value Inactive"
-            actions_map[c_id] = "Low-cost automated re-engagement, exclude from high-cost ads"
+            labels_map[cluster_id] = "Hibernating / Low-Value Inactive"
+            actions_map[cluster_id] = "Low-cost automated re-engagement, exclude from high-cost ads"
 
     profile["segment_name"] = profile["cluster"].map(labels_map)
     profile["recommended_action"] = profile["cluster"].map(actions_map)
@@ -252,14 +252,14 @@ def run_market_basket_analysis(df):
     # Plot top rules by lift
     top10 = surviving.head(10).copy()
     fig, ax = plt.subplots(figsize=(10, 5))
-    ax.barh(top10["rule_expression"][::-1], top10["lift"][::-1], color="#146B5E")
+    ax.barh(top10["rule_expression"][::-1], top10["lift"], color="#146B5E")
     ax.set_xlabel("Lift Ratio (Strength of Association)")
     ax.set_title("Top 10 Cross-Sell Rules by Statistical Lift (UCI Online Retail)", fontweight="bold")
     plt.tight_layout()
-    chart_p = os.path.join(OUTPUT_DIR, "figures", "apriori_top_rules.png")
-    plt.savefig(chart_p, dpi=150)
+    chart_path = os.path.join(OUTPUT_DIR, "figures", "apriori_top_rules.png")
+    plt.savefig(chart_path, dpi=150)
     plt.close()
-    print(f"[Market Basket] Saved cross-sell rules chart to: {chart_p}")
+    print(f"[Market Basket] Saved cross-sell rules chart to: {chart_path}")
 
     return surviving
 
