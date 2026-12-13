@@ -1,7 +1,6 @@
 import os
 import sys
 
-# Ensure project root is in sys.path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import json
@@ -30,11 +29,11 @@ os.makedirs(os.path.join(OUTPUT_DIR, "figures"), exist_ok=True)
 
 def load_and_clean_data(path=DATA_PATH):
     print(f"[CLV Engine] Loading real retail dataset: {path}")
-    df = pd.read_csv(path)
+    with open(path, "r", encoding="utf-8") as f:
+        df = pd.read_csv(f)
     df = df.dropna(subset=["CustomerID"]).copy()
     df["CustomerID"] = df["CustomerID"].astype(int).astype(str)
     df["InvoiceDate"] = pd.to_datetime(df["InvoiceDate"])
-    # Clean positive valid transactions
     df = df[(df["Quantity"] > 0) & (df["UnitPrice"] > 0)].copy()
     df["TotalAmount"] = df["Quantity"] * df["UnitPrice"]
     return df
@@ -44,7 +43,6 @@ def build_time_split_features(df, cutoff=CUTOFF_DATE):
     obs_df = df[df["InvoiceDate"] < cutoff].copy()
     pred_df = df[df["InvoiceDate"] >= cutoff].copy()
 
-    # Features calculated strictly in observation window
     obs_cust = obs_df.groupby("CustomerID").agg(
         first_date=("InvoiceDate", "min"),
         last_date=("InvoiceDate", "max"),
@@ -59,7 +57,6 @@ def build_time_split_features(df, cutoff=CUTOFF_DATE):
     obs_cust["tenure_days"] = (cutoff - obs_cust["first_date"]).dt.total_seconds() / (24 * 3600)
     obs_cust["avg_basket_items"] = obs_cust["total_quantity"] / obs_cust["frequency"]
 
-    # Target: Actual customer spend in next 90 days (prediction window)
     pred_spend = pred_df.groupby("CustomerID")["TotalAmount"].sum().reset_index()
     pred_spend.columns = ["CustomerID", "target_spend_90d"]
 
@@ -80,7 +77,6 @@ def run_clv_pipeline():
         "tenure_days", "avg_basket_items", "unique_products", "avg_item_price"
     ]
 
-    # Train / Test split by customer ID with fixed seed
     rng = np.random.RandomState(SEED)
     cust_ids = dataset["CustomerID"].values
     n = len(dataset)
@@ -102,17 +98,14 @@ def run_clv_pipeline():
 
     print(f"[CLV Engine] Training size: {len(train_data)} | Testing size: {len(test_data)}")
 
-    # 1. Baseline: Predict Mean
     mean_val = float(np.mean(y_train))
     preds_mean = np.full_like(y_test, fill_value=mean_val)
 
-    # 2. Baseline: Linear Regression (OLS)
     print("[CLV Engine] Fitting Linear Regression baseline...")
     lr = LinearRegressionModel(alpha=1e-3)
     lr.fit(X_train, y_train)
     preds_lr = np.clip(lr.predict(X_test), 0.0, None)
 
-    # 3. Baseline: BG/NBD + Gamma-Gamma Probabilistic Model
     print("[CLV Engine] Fitting BG/NBD + Gamma-Gamma via lifetimes...")
     cust_orders = obs_df.groupby(["CustomerID", "InvoiceNo"]).agg(
         InvoiceDate=("InvoiceDate", "min"),
@@ -153,19 +146,16 @@ def run_clv_pipeline():
     exp_val = exp_val.fillna(train_rfm["monetary_mean"].mean())
     preds_bgnbd = np.clip((exp_trans * exp_val).fillna(0.0).values, 0.0, None)
 
-    # 4. Random Forest Regressor
     print("[CLV Engine] Training Random Forest Regressor...")
     rf = RandomForestRegressor(n_estimators=40, max_depth=5, min_samples_leaf=15, random_state=SEED)
     rf.fit(X_train, y_train)
     preds_rf = np.clip(rf.predict(X_test), 0.0, None)
 
-    # 5. Gradient Boosting Regressor
     print("[CLV Engine] Training Gradient Boosting Regressor...")
     gb = GradientBoostingRegressor(n_estimators=50, learning_rate=0.06, max_depth=3, min_samples_leaf=20, random_state=SEED)
     gb.fit(X_train, y_train)
     preds_gb = np.clip(gb.predict(X_test), 0.0, None)
 
-    # Evaluate all models
     models = {
         "Predict Mean": preds_mean,
         "Linear Regression (OLS)": preds_lr,
@@ -203,13 +193,11 @@ def run_clv_pipeline():
             "rmse": round(float(rmse), 2)
         })
 
-    # Save benchmark metrics to CSV
     metrics_df = pd.DataFrame(results)
     metrics_path = os.path.join(OUTPUT_DIR, "clv_model_benchmarks.csv")
     metrics_df.to_csv(metrics_path, index=False)
     print(f"\n[CLV Engine] Saved benchmark metrics to: {metrics_path}")
 
-    # Decile Calibration Analysis (for best predictive model)
     print("\n[CLV Engine] Computing Decile Calibration for Random Forest...")
     cal_df = pd.DataFrame({"CustomerID": test_ids, "y_true": y_test, "y_pred": preds_rf})
     cal_df["decile"] = pd.qcut(cal_df["y_pred"], q=10, labels=False, duplicates="drop") + 1
@@ -224,7 +212,6 @@ def run_clv_pipeline():
     decile_summary.round(2).to_csv(decile_path, index=False)
     print(decile_summary.round(2))
 
-    # Decile Calibration Bar Chart
     fig, ax = plt.subplots(figsize=(8, 4.8))
     x_pos = np.arange(len(decile_summary))
     width = 0.35
@@ -242,7 +229,6 @@ def run_clv_pipeline():
     plt.close()
     print(f"[CLV Engine] Saved decile calibration chart to: {chart_path}")
 
-    # Permutation Feature Importance
     print("\n[CLV Engine] Computing Permutation Feature Importance (Random Forest)...")
     importances = compute_permutation_importance(rf, X_test, y_test, compute_mae, n_repeats=5, seed=SEED)
     imp_df = pd.DataFrame({"feature": feature_cols, "mae_increase_when_permuted": importances})
@@ -251,7 +237,6 @@ def run_clv_pipeline():
     imp_df.to_csv(imp_path, index=False)
     print(imp_df.round(2))
 
-    # Feature Importance Plot
     fig, ax = plt.subplots(figsize=(8, 4.2))
     ax.barh(imp_df["feature"][::-1], imp_df["mae_increase_when_permuted"][::-1], color="#146B5E")
     ax.set_xlabel("Increase in MAE (£) when feature is permuted")
@@ -262,7 +247,6 @@ def run_clv_pipeline():
     plt.close()
     print(f"[CLV Engine] Saved feature importance chart to: {imp_chart_path}")
 
-    # Export test predictions
     test_preds_df = pd.DataFrame({
         "CustomerID": test_ids,
         "ActualSpend_90d": np.round(y_test, 2),
