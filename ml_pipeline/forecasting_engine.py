@@ -66,7 +66,7 @@ class HoltWintersDoubleExponential:
             for t in range(1, n):
                 pred = level + trend
                 err = y[t] - pred
-                sse += err ** 2
+                sse += err * err
                 new_level = alpha * y[t] + (1.0 - alpha) * (level + trend)
                 new_trend = beta * (new_level - level) + (1.0 - beta) * trend
                 level, trend = new_level, new_trend
@@ -85,7 +85,8 @@ class HoltWintersDoubleExponential:
         return self
 
     def forecast(self, h):
-        return np.array([self.level_ + (i + 1) * self.trend_ for i in range(h)])
+        indices = np.arange(1, h + 1, dtype=np.float64)
+        return self.level_ + indices * self.trend_
 
 def create_autoregressive_lags(series, n_lags=4):
     y = np.asarray(series, dtype=np.float64)

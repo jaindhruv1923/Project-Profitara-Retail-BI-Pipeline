@@ -11,6 +11,9 @@
 -- QUERY 1: Monthly Cohort Retention Matrix
 -- Business Goal: Measure what percentage of customers acquired in each signup
 -- month return to place an order in subsequent months (Months 0 to 11).
+-- Parameters: None (Queries india_orders table directly)
+-- Returns: Cohort month, cohort size, month number, active customers, retention percentage
+-- Edge Cases: Filters out customers beyond month 11
 -- =============================================================================
 WITH customer_first_order AS (
     SELECT 
@@ -60,6 +63,9 @@ ORDER BY cohort, month_number;
 -- QUERY 2: Quarterly Signup Cohort Repeat Purchase Rate
 -- Business Goal: Determine the conversion rate from 1-time to multi-order buyers
 -- across acquisition quarters.
+-- Parameters: None
+-- Returns: Signup quarter, total acquired customers, repeat buyers, repeat rate, avg orders/spend
+-- Edge Cases: Handles empty quarters gracefully via standard SQL grouping
 -- =============================================================================
 WITH customer_orders_summary AS (
     SELECT 
@@ -86,6 +92,9 @@ ORDER BY signup_quarter;
 -- QUERY 3: Pareto 80/20 Customer Revenue Concentration
 -- Business Goal: Quantify customer concentration by computing cumulative revenue
 -- share across descending spend percentiles.
+-- Parameters: None
+-- Returns: Spend rank, customer ID, name, revenue, percentile, cumulative revenue percentage
+-- Edge Cases: Restricts output to top 20 or every 100th rank for dashboard performance
 -- =============================================================================
 WITH customer_spend AS (
     SELECT 
@@ -124,6 +133,9 @@ ORDER BY spend_rank;
 -- QUERY 4: RFM Segment Revenue Share & Unit Economics
 -- Business Goal: Profile the 4 behavioral segments identified by K-Means on the
 -- real retail dataset (revenue share, AOV, frequency, recency).
+-- Parameters: None
+-- Returns: Segment name, customer count, share percentages, segment revenue, averages
+-- Edge Cases: Aggregates across the customer_segments table directly
 -- =============================================================================
 SELECT 
     segment_name,
@@ -143,6 +155,9 @@ ORDER BY segment_revenue DESC;
 -- QUERY 5: Month-over-Month (MoM) Revenue Growth & Margin Trend
 -- Business Goal: Use LAG() window function to calculate sequential monthly
 -- revenue growth and net margin shifts.
+-- Parameters: None
+-- Returns: Month, revenue, profit, margin percentage, order count, previous month revenue, MoM growth
+-- Edge Cases: Handles division by zero using NULLIF on previous month revenue
 -- =============================================================================
 WITH monthly_sales AS (
     SELECT 
@@ -172,6 +187,9 @@ ORDER BY month;
 -- QUERY 6: Moving 30-Day Trailing Revenue Window
 -- Business Goal: Calculate 30-day moving average of daily sales to smooth out
 -- weekly demand spikes and seasonality.
+-- Parameters: None
+-- Returns: Sale date, daily revenue, daily orders, moving average 30d revenue, trailing sum
+-- Edge Cases: Limits result set to latest 60 records for quick plotting
 -- =============================================================================
 WITH daily_sales AS (
     SELECT 
@@ -206,6 +224,9 @@ LIMIT 60;
 -- QUERY 7: Customer Churn Risk Exposure
 -- Business Goal: Identify customers inactive for >90 days, quantifying total
 -- historical revenue at stake per segment.
+-- Parameters: None
+-- Returns: Segment, at-risk count, avg inactivity days, total revenue at risk, avg per customer
+-- Edge Cases: Calculates inactivity relative to max order date found in dataset
 -- =============================================================================
 WITH latest_date AS (
     SELECT MAX(order_date) AS max_date FROM india_orders
@@ -238,6 +259,9 @@ ORDER BY total_revenue_at_risk DESC;
 -- QUERY 8: Category Margin Decay by Discount Band
 -- Business Goal: Identify structurally unprofitable discount tiers across
 -- categories to flag margin erosion.
+-- Parameters: None
+-- Returns: Category, discount band, order line items, total sales, total profit, net margin percentage
+-- Edge Cases: Handles zero sales using NULLIF
 -- =============================================================================
 WITH discounted_orders AS (
     SELECT 
@@ -270,6 +294,9 @@ ORDER BY category, discount_band;
 -- QUERY 9: Priority Win-Back Action Queue (from Decision Engine)
 -- Business Goal: Retrieve the top 15 churned candidates ranked by expected net
 -- recovery value for CRM direct action.
+-- Parameters: None
+-- Returns: Customer ID, churn probability, predicted CLV, expected recovery, expected net value
+-- Edge Cases: Limits queue to top 15 highest value candidates
 -- =============================================================================
 SELECT 
     customerid,
@@ -286,6 +313,9 @@ LIMIT 15;
 -- QUERY 10: Quick-Commerce Delivery Speed Performance & Unit Economics
 -- Business Goal: Compare order volume, sales, and profit margin across delivery
 -- SLA modes (Instant 10-15 min vs Express 30-60 min vs Scheduled Slot).
+-- Parameters: None
+-- Returns: Delivery SLA, total orders, order share percentage, revenue, profit, margin, AOV, discount
+-- Edge Cases: Uses NULLIF on total sales for safe margin computation
 -- =============================================================================
 SELECT 
     ship_mode AS delivery_sla,
@@ -305,6 +335,9 @@ ORDER BY total_revenue DESC;
 -- QUERY 11: Regional Performance & DENSE_RANK() by State Revenue
 -- Business Goal: Rank states by revenue contribution while evaluating regional
 -- margin consistency.
+-- Parameters: None
+-- Returns: State, region, unique customers, total orders, revenue, profit, state margin, revenue rank
+-- Edge Cases: Restricts results to top 15 ranked states
 -- =============================================================================
 SELECT 
     state,

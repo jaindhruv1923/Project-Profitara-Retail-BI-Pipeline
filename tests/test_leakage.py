@@ -26,13 +26,13 @@ def test_feature_target_isolation():
 
     # Check that monetary_obs is strictly from obs_df
     customer_sample = dataset.sample(min(50, len(dataset)), random_state=42)
-    for _, row in customer_sample.iterrows():
-        c_id = row["CustomerID"]
-        actual_obs_spend = obs_df[obs_df["CustomerID"] == c_id]["TotalAmount"].sum()
-        actual_pred_spend = pred_df[pred_df["CustomerID"] == c_id]["TotalAmount"].sum()
+    for row in customer_sample.itertuples():
+        customer_id = row.CustomerID
+        actual_obs_spend = obs_df[obs_df["CustomerID"] == customer_id]["TotalAmount"].sum()
+        actual_pred_spend = pred_df[pred_df["CustomerID"] == customer_id]["TotalAmount"].sum()
         
-        assert np.isclose(row["monetary_obs"], actual_obs_spend, atol=1e-2), f"Feature monetary_obs mismatch for {c_id}"
-        assert np.isclose(row["target_spend_90d"], actual_pred_spend, atol=1e-2), f"Target spend mismatch for {c_id}"
+        assert np.isclose(row.monetary_obs, actual_obs_spend, atol=1e-2), f"Feature monetary_obs mismatch for {customer_id}"
+        assert np.isclose(row.target_spend_90d, actual_pred_spend, atol=1e-2), f"Target spend mismatch for {customer_id}"
 
 def test_no_mathematical_identity_leakage():
     """Verify that target is NOT algebraically calculable from features."""
