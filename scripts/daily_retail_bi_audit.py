@@ -62,7 +62,7 @@ def run_audit():
     if LEDGER_FILE.exists():
         try:
             ledger = json.loads(LEDGER_FILE.read_text(encoding="utf-8"))
-        except Exception:
+        except (json.JSONDecodeError, OSError):
             ledger = []
             
     ledger_entry = {
