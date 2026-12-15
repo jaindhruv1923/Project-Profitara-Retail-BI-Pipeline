@@ -2,201 +2,226 @@
   {
     "timestamp": "2026-12-14T19:48:47Z",
     "date": "2026-12-14",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.544,
-    "digest": "b8641a6de0026877"
+    "digest": "b8641a6de0026877",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-13T18:09:00Z",
     "date": "2026-12-13",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.919,
-    "digest": "d2afebd13392a31e"
+    "digest": "d2afebd13392a31e",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-12T18:40:55Z",
     "date": "2026-12-12",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.756,
-    "digest": "ae3545eae5e8d3ad"
+    "digest": "ae3545eae5e8d3ad",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-11T19:55:35Z",
     "date": "2026-12-11",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.864,
-    "digest": "a12210f370ef4346"
+    "digest": "a12210f370ef4346",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-10T18:40:50Z",
     "date": "2026-12-10",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 1.125,
-    "digest": "1e9647fc73ec8e0d"
+    "digest": "1e9647fc73ec8e0d",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-09T17:08:20Z",
     "date": "2026-12-09",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.912,
-    "digest": "6f2c6497d507c7f9"
+    "digest": "6f2c6497d507c7f9",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-08T14:43:53Z",
     "date": "2026-12-08",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 1.715,
-    "digest": "6cc7676329c6f60e"
+    "digest": "6cc7676329c6f60e",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-07T13:57:02Z",
     "date": "2026-12-07",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.789,
-    "digest": "faef40df90183c22"
+    "digest": "faef40df90183c22",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-06T12:19:14Z",
     "date": "2026-12-06",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.841,
-    "digest": "6cc1609c6e324888"
+    "digest": "6cc1609c6e324888",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-05T12:21:52Z",
     "date": "2026-12-05",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.929,
-    "digest": "04861392c9fbf2d4"
+    "digest": "04861392c9fbf2d4",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-04T04:38:45Z",
     "date": "2026-12-04",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.787,
-    "digest": "d6717318fd5bd56a"
+    "digest": "d6717318fd5bd56a",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-03T02:49:35Z",
     "date": "2026-12-03",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.922,
-    "digest": "3ecb4e53dabe068a"
+    "digest": "3ecb4e53dabe068a",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-01T21:43:31Z",
     "date": "2026-12-01",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 1.705,
-    "digest": "9f34aa84e7c9b504"
+    "digest": "9f34aa84e7c9b504",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-30T14:07:50Z",
     "date": "2026-11-30",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.764,
-    "digest": "5abc43c7a5ae5f6a"
+    "digest": "5abc43c7a5ae5f6a",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-29T12:18:28Z",
     "date": "2026-11-29",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.784,
-    "digest": "70931a34d297d142"
+    "digest": "70931a34d297d142",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-28T12:04:32Z",
     "date": "2026-11-28",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 1.674,
-    "digest": "ff8241bcbdca68fe"
+    "digest": "ff8241bcbdca68fe",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-27T12:53:20Z",
     "date": "2026-11-27",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.997,
-    "digest": "24192158735126dc"
+    "digest": "24192158735126dc",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-26T12:57:15Z",
     "date": "2026-11-26",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.977,
-    "digest": "7d56f87fe4b9a359"
+    "digest": "7d56f87fe4b9a359",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-25T13:17:03Z",
     "date": "2026-11-25",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.983,
-    "digest": "49e2460192846307"
+    "digest": "49e2460192846307",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-24T14:03:28Z",
     "date": "2026-11-24",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.905,
-    "digest": "ca4321cd8e73cacd"
+    "digest": "ca4321cd8e73cacd",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-23T13:23:40Z",
     "date": "2026-11-23",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.797,
-    "digest": "294cd5c7764a7890"
+    "digest": "294cd5c7764a7890",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-22T11:45:11Z",
     "date": "2026-11-22",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.773,
-    "digest": "287dbedc25f635b8"
+    "digest": "287dbedc25f635b8",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-21T11:30:38Z",
     "date": "2026-11-21",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.603,
-    "digest": "0d7fe1f50bbd8819"
+    "digest": "0d7fe1f50bbd8819",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-20T11:58:09Z",
     "date": "2026-11-20",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.514,
-    "digest": "c264866c8100628c"
+    "digest": "c264866c8100628c",
+    "note": "placeholder value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-19T06:24:15Z",
     "date": "2026-11-19",
-    "clv_r2": 0.93,
-    "churn_auc": 0.91,
+    "clv_r2": null,
+    "churn_auc": null,
     "latency_ms": 0.943,
-    "digest": "4f21873872c41d42"
+    "digest": "4f21873872c41d42",
+    "note": "placeholder value written by the earlier script; not a measurement"
   }
 ]

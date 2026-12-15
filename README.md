@@ -3,7 +3,7 @@
 ![header](https://capsule-render.vercel.app/api?type=waving&color=0:1B3A5C,100:C9971F&height=180&section=header&text=PROFITARA&fontSize=60&fontColor=FAF8F4&animation=fadeIn&fontAlignY=38&desc=Retail%20Intelligence%20Platform&descAlignY=58&descSize=20)
 
 <a href="#">
-  <img src="https://readme-typing-svg.demolab.com?font=IBM+Plex+Mono&size=18&duration=3000&pause=1200&color=C9971F&center=true&vCenter=true&width=650&lines=10%2C000+transactions+%E2%86%92+13-page+dashboard;12+trained+ML+models%2C+one+command+to+run;Random+Forest+CLV+%C2%B7+R%C2%B2+%3D+0.930;Churn+classifier+%C2%B7+AUC+%3D+0.91" alt="Typing SVG" />
+  <img src="https://readme-typing-svg.demolab.com?font=IBM+Plex+Mono&size=18&duration=3000&pause=1200&color=C9971F&center=true&vCenter=true&width=650&lines=10%2C000+transactions+%E2%86%92+13-page+dashboard;12+trained+ML+models%2C+one+command+to+run;Time-split+churn+model+%C2%B7+AUC+%3D+0.76;CLV+%C2%B7+R%C2%B2+%E2%89%88+0.09%2C+reported+as+it+is" alt="Typing SVG" />
 </a>
 
 <br/>
@@ -58,12 +58,15 @@ The platform answers practical retail operations questions: *Which customers wil
 
 | Model | Task | Result |
 |:---|:---|:---:|
-| 🌲 **Random Forest** | Customer Lifetime Value prediction | ![R2](https://img.shields.io/badge/R²-0.930-2F7D4F?style=flat-square) |
-| 📉 **Logistic Regression** | Churn classification | ![AUC](https://img.shields.io/badge/AUC-0.91-2F7D4F?style=flat-square) ![Acc](https://img.shields.io/badge/Accuracy-85%25-2F7D4F?style=flat-square) |
-| 🧩 **K-Means** | Customer segmentation | ![Sil](https://img.shields.io/badge/Silhouette-0.611-1B3A5C?style=flat-square) → 119 "Champion" customers |
-| 🔗 **Apriori** | Market basket analysis | ![Rules](https://img.shields.io/badge/Rules-52-C9971F?style=flat-square) cross-sell rules |
-| 🌳 **Isolation Forest** | Discount-abuse detection | Flags anomalous discount patterns |
-| 📈 **Holt-Winters** | Revenue forecasting | 6-month exponential-smoothing forecast |
+| 📉 **Logistic Regression** | Churn on future data (no order in the next 90 days) | ![AUC](https://img.shields.io/badge/AUC-0.764-2F7D4F?style=flat-square) vs 0.659 for a simple recency rule |
+| 💎 **Gradient Boosting / Random Forest** | Customer lifetime value, tested on a later period | ![R2](https://img.shields.io/badge/R²-0.09-C9971F?style=flat-square) modest, reported as it is |
+| 🧩 **K-Means (k = 4)** | Customer segmentation | ![Sil](https://img.shields.io/badge/Silhouette-0.330-1B3A5C?style=flat-square) → "Champions" bring 64% of revenue |
+| 🔗 **Apriori** | Market basket analysis | ![Rules](https://img.shields.io/badge/Rules-248-C9971F?style=flat-square) on 17,512 real baskets |
+| 📈 **4-week moving average** | Revenue forecast, rolling backtest | ![MAPE](https://img.shields.io/badge/MAPE-17.7%25-2F7D4F?style=flat-square) vs 32% for Holt-Winters |
+| 💷 **Expected-value win-back policy** | Who to contact, simulated | **+£720.03** net, against −£19.19 for random contact |
+
+*The earlier figures (R² 0.930, AUC 0.91, 85% accuracy, silhouette 0.611, 52 rules) came from a notebook with target leakage and a circular churn definition. They were corrected, and [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md) and [`docs/AUDIT.md`](docs/AUDIT.md) show each correction.*
+
 
 </div>
 
@@ -234,10 +237,10 @@ flowchart LR
 <br/>
 
 - 🎯 **Price Sensitivity Segmentation** (K-Means) — clusters customers by discount usage and order frequency
-- 💎 **CLV Prediction** (Random Forest, R² = 0.930)
+- 💎 **CLV Prediction** (time-split regression, R² ≈ 0.09, out of time)
 - 🌡️ **Customer Health Scoring**
 - 📦 **Inventory Risk** flagging
-- 🔄 **Win-Back Scoring** (Logistic Regression, AUC = 0.91)
+- 🔄 **Win-Back Scoring** (time-split Logistic Regression, AUC = 0.764)
 - 📊 Plus BCG-matrix product classification, seasonal decomposition, and more under "More Modules"
 
 </details>
