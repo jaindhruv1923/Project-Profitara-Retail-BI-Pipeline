@@ -1,5 +1,13 @@
 [
   {
+    "timestamp": "2026-12-16T14:41:16Z",
+    "date": "2026-12-16",
+    "clv_r2": 0.0931,
+    "churn_auc": 0.7636,
+    "latency_ms": 46.573,
+    "digest": "270e1ff1c51720ff"
+  },
+  {
     "timestamp": "2026-12-15T23:33:56Z",
     "date": "2026-12-15",
     "clv_r2": null,
