@@ -1,7 +1,6 @@
 import os
 import sys
 
-# Ensure project root is in sys.path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import yaml
@@ -40,7 +39,6 @@ def load_data_and_features():
     obs_df = df[df["InvoiceDate"] < CUTOFF_DATE].copy()
     pred_df = df[df["InvoiceDate"] >= CUTOFF_DATE].copy()
 
-    # Observation features (zero future information)
     obs_cust = obs_df.groupby("CustomerID").agg(
         first_date=("InvoiceDate", "min"),
         last_date=("InvoiceDate", "max"),
@@ -55,16 +53,13 @@ def load_data_and_features():
     obs_cust["tenure_days"] = (CUTOFF_DATE - obs_cust["first_date"]).dt.total_seconds() / (24 * 3600)
     obs_cust["avg_basket_items"] = obs_cust["total_quantity"] / obs_cust["frequency"]
 
-    # Churn definition: No purchase in 90-day prediction window
     future_purchases = pred_df.groupby("CustomerID")["InvoiceNo"].nunique().reset_index()
     future_purchases.columns = ["CustomerID", "future_order_count"]
 
     data = pd.merge(obs_cust, future_purchases, on="CustomerID", how="left")
     data["future_order_count"] = data["future_order_count"].fillna(0)
-    # Churned = 1 if 0 future orders, 0 if >= 1 future orders
     data["churned_90d"] = (data["future_order_count"] == 0).astype(int)
 
-    # Future spend for ground truth backtesting
     future_spend = pred_df.groupby("CustomerID")["TotalAmount"].sum().reset_index()
     future_spend.columns = ["CustomerID", "actual_future_spend"]
     data = pd.merge(data, future_spend, on="CustomerID", how="left")
@@ -84,12 +79,11 @@ def run_churn_decision_pipeline():
         "tenure_days", "avg_basket_items", "unique_products", "avg_item_price"
     ]
 
-    # Split train/test (70/30) matching CLV split
     rng = np.random.RandomState(SEED)
-    n = len(data)
-    indices = np.arange(n)
+    n_samples = len(data)
+    indices = np.arange(n_samples)
     rng.shuffle(indices)
-    n_train = int(0.70 * n)
+    n_train = int(0.70 * n_samples)
     train_idx = indices[:n_train]
     test_idx = indices[n_train:]
 
@@ -101,27 +95,22 @@ def run_churn_decision_pipeline():
     X_test = test_df[feature_cols].values
     y_test = test_df["churned_90d"].values
 
-    # Standardize features for logistic regression
     mean_X = np.mean(X_train, axis=0)
     std_X = np.std(X_train, axis=0) + 1e-12
     X_train_scaled = (X_train - mean_X) / std_X
     X_test_scaled = (X_test - mean_X) / std_X
 
-    # 1. Baseline: Prior probability
     prior_churn = np.mean(y_train)
     probs_prior = np.full_like(y_test, fill_value=prior_churn, dtype=float)
 
-    # 2. Baseline: Recency Heuristic (churn if recency > 90 days)
     recency_col_idx = feature_cols.index("recency_days")
     probs_heuristic = (X_test[:, recency_col_idx] > 90.0).astype(float)
 
-    # 3. Model: Logistic Regression with Calibrated Probabilities
     print("[Churn Engine] Fitting Logistic Regression...")
     clf = LogisticRegressionModel(C=0.5, max_iter=300)
     clf.fit(X_train_scaled, y_train)
     probs_logit = clf.predict_proba(X_test_scaled)[:, 1]
 
-    # Metrics evaluation
     def brier_score(y_true, y_prob):
         return float(np.mean((y_true - y_prob) ** 2))
 
@@ -168,12 +157,8 @@ def run_churn_decision_pipeline():
     benchmarks_df.to_csv(bench_path, index=False)
     print(f"[Churn Engine] Saved benchmarks to: {bench_path}")
 
-    # =========================================================================
-    # DECISION LAYER: Expected Value of Win-back Optimization
-    # =========================================================================
     print("\n[Churn Engine] Building Expected Value Decision Layer...")
     
-    # Load CLV test predictions
     clv_preds_path = os.path.join(OUTPUT_DIR, "clv_test_predictions.csv")
     if os.path.exists(clv_preds_path):
         clv_df = pd.read_csv(clv_preds_path)
@@ -188,27 +173,17 @@ def run_churn_decision_pipeline():
     margin = assumptions["retail_gross_margin_pct"]
     resp_rate = assumptions["winback_response_rate"]
     budget = assumptions["marketing_budget_gbp"]
-    max_contacts = int(budget // cost)  # e.g. £1,500 / £5 = 300 customers
+    max_contacts = int(budget // cost)
 
     test_df["prob_churn"] = probs_logit
-    # Expected Value Formula:
-    # EV = P(churn) * response_rate * predicted_CLV * margin - campaign_cost
     test_df["expected_gross_recovery"] = test_df["prob_churn"] * resp_rate * test_df["pred_clv"] * margin
     test_df["expected_net_value"] = test_df["expected_gross_recovery"] - cost
 
     print(f"[Churn Engine] Assumptions: Cost=£{cost:.2f}, Margin={margin*100:.0f}%, Response={resp_rate*100:.0f}%, Budget=£{budget:.0f} (Cap: {max_contacts} contacts)")
 
-    # 4 Policies under same budget cap:
-    # Policy 1: Expected Value Optimization (target top EV positive candidates)
     ev_policy = test_df[test_df["expected_net_value"] > 0].sort_values("expected_net_value", ascending=False).head(max_contacts)
-
-    # Policy 2: Top RFM Recency (contact customers with longest inactivity)
     recency_policy = test_df.sort_values("recency_days", ascending=False).head(max_contacts)
-
-    # Policy 3: Top Historic Spenders (contact top past monetary value)
     spend_policy = test_df.sort_values("monetary_obs", ascending=False).head(max_contacts)
-
-    # Policy 4: Random Selection
     random_policy = test_df.sample(n=min(max_contacts, len(test_df)), random_state=SEED)
 
     policies = {
@@ -222,11 +197,8 @@ def run_churn_decision_pipeline():
     for pname, pcohort in policies.items():
         n_targeted = len(pcohort)
         total_cost = n_targeted * cost
-        # Ground truth outcomes in prediction window
         actual_churners_reached = pcohort["churned_90d"].sum()
-        actual_retained_reached = (pcohort["churned_90d"] == 0).sum()
         simulated_expected_net_profit = pcohort["expected_net_value"].sum()
-        total_historical_spend = pcohort["monetary_obs"].sum()
         future_spend_at_stake = pcohort["pred_clv"].sum()
 
         policy_comparison.append({
@@ -247,7 +219,6 @@ def run_churn_decision_pipeline():
     print("="*80)
     print(f"[Churn Engine] Saved policy backtest to: {backtest_path}")
 
-    # Sensitivity Analysis across response rates and contact costs
     print("\n[Churn Engine] Computing Sensitivity Analysis Matrix...")
     cost_grid = [2.50, 5.00, 7.50, 10.00]
     resp_grid = [0.05, 0.10, 0.15, 0.20, 0.25]
@@ -273,7 +244,6 @@ def run_churn_decision_pipeline():
     sens_df.to_csv(sens_path, index=False)
     print(f"[Churn Engine] Saved sensitivity analysis to: {sens_path}")
 
-    # Plot Policy Comparison
     fig, ax = plt.subplots(figsize=(8.5, 4.8))
     bars = ax.bar(
         [p.replace(" Policy", "") for p in policy_df["policy"]],
@@ -293,7 +263,6 @@ def run_churn_decision_pipeline():
     plt.close()
     print(f"[Churn Engine] Saved policy comparison chart to: {chart_p}")
 
-    # Export prioritized win-back targets
     ev_policy_export = ev_policy[["CustomerID", "prob_churn", "pred_clv", "expected_gross_recovery", "expected_net_value"]].copy()
     ev_policy_export["prob_churn"] = ev_policy_export["prob_churn"].round(3)
     ev_policy_export["pred_clv"] = ev_policy_export["pred_clv"].round(2)
