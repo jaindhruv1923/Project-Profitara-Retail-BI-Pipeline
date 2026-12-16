@@ -1,5 +1,14 @@
 [
   {
+    "timestamp": "2026-12-15T23:33:56Z",
+    "date": "2026-12-15",
+    "clv_r2": null,
+    "churn_auc": null,
+    "latency_ms": 1.02,
+    "digest": "a65d71514e3778a0",
+    "note": "placeholder value written by the earlier script; not a measurement"
+  },
+  {
     "timestamp": "2026-12-14T19:48:47Z",
     "date": "2026-12-14",
     "clv_r2": null,
