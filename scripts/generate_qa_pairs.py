@@ -148,6 +148,9 @@ PAIRS = [
 ]
 
 def generate():
+    if not os.path.exists(DB_PATH):
+        raise FileNotFoundError(f"Database file not found at {DB_PATH}. Please ensure the database is initialized before generating QA pairs.")
+
     con = duckdb.connect(DB_PATH, read_only=True)
     records = []
     fixtures = {}
@@ -175,12 +178,12 @@ def generate():
 
     con.close()
 
-    # Save to QA_PAIRS_TO_REVIEW.csv
+    os.makedirs(os.path.dirname(QA_CSV_PATH), exist_ok=True)
     df_qa = pd.DataFrame(records)
     df_qa.to_csv(QA_CSV_PATH, index=False)
     print(f"Saved {len(df_qa)} pairs to {QA_CSV_PATH} with status 'machine-generated, unreviewed'.")
 
-    # Save to agent/fixtures.json
+    os.makedirs(os.path.dirname(FIXTURES_PATH), exist_ok=True)
     with open(FIXTURES_PATH, "w", encoding="utf-8") as f:
         json.dump(fixtures, f, indent=2)
     print(f"Saved {len(fixtures)} fixtures to {FIXTURES_PATH}.")
