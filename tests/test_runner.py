@@ -22,11 +22,10 @@ def test_run_step_executes_argument_list_without_shell(monkeypatch):
 
 
 def test_run_step_exits_with_subprocess_return_code(monkeypatch):
-    monkeypatch.setattr(
-        run_all.subprocess,
-        "run",
-        lambda command, **kwargs: SimpleNamespace(returncode=7),
-    )
+    def fake_run(command, **kwargs):
+        return SimpleNamespace(returncode=7)
+
+    monkeypatch.setattr(run_all.subprocess, "run", fake_run)
 
     with pytest.raises(SystemExit) as exc_info:
         run_all.run_step("failing step", ["python", "broken.py"])
