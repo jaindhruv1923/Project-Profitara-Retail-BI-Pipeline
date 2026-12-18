@@ -11,6 +11,7 @@ Provides exact, mathematically verified implementations of:
 """
 
 import numpy as np
+from scipy.integrate import trapezoid
 from scipy.optimize import minimize
 
 class LinearRegressionModel:
@@ -145,8 +146,10 @@ class DecisionTreeRegressor:
                 if n_left < self.min_samples_leaf or n_right < self.min_samples_leaf:
                     continue
 
-                var_left = np.var(y[left_mask]) * n_left
-                var_right = np.var(y[~left_mask]) * n_right
+                y_left = y[left_mask]
+                y_right = y[~left_mask]
+                var_left = np.sum((y_left - np.mean(y_left)) ** 2)
+                var_right = np.sum((y_right - np.mean(y_right)) ** 2)
                 score = var_left + var_right
 
                 if score < best_score:
@@ -271,7 +274,6 @@ def compute_roc_auc(y_true, y_proba):
         return 0.5
     tpr = np.cumsum(y_sorted == 1) / n_pos
     fpr = np.cumsum(y_sorted == 0) / n_neg
-    from scipy.integrate import trapezoid
     # Invert order since fpr goes from 1 to 0 or 0 to 1
     return float(np.abs(trapezoid(tpr, fpr)))
 

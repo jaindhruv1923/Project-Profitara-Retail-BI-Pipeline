@@ -29,6 +29,8 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 os.makedirs(os.path.join(OUTPUT_DIR, "figures"), exist_ok=True)
 
 def load_and_clean_data(path=DATA_PATH):
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"Dataset file does not exist or is invalid: {path}")
     print(f"[CLV Engine] Loading real retail dataset: {path}")
     df = pd.read_csv(path)
     df = df.dropna(subset=["CustomerID"]).copy()

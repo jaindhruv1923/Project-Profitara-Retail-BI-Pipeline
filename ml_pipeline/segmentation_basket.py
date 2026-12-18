@@ -132,7 +132,7 @@ def evaluate_kmeans(rfm):
 
     k_df = pd.DataFrame(k_results)
     k_eval_path = os.path.join(OUTPUT_DIR, "kmeans_k_evaluation.csv")
-    k_df.to_csv(k_eval_path, index=False)
+    k_df.to_csv(k_eval_path, index=False, encoding="utf-8")
 
     # Plot Elbow and Silhouette curves
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
@@ -197,7 +197,7 @@ def evaluate_kmeans(rfm):
     rfm["segment_name"] = rfm["cluster"].map(labels_map)
 
     profile_path = os.path.join(OUTPUT_DIR, "customer_segment_profiles.csv")
-    profile.round(2).to_csv(profile_path, index=False)
+    profile.round(2).to_csv(profile_path, index=False, encoding="utf-8")
     print("\n" + "="*85)
     print(profile[["segment_name", "customers", "revenue_share_pct", "mean_recency", "mean_frequency", "mean_monetary"]].to_string(index=False))
     print("="*85)
@@ -206,7 +206,7 @@ def evaluate_kmeans(rfm):
     # Export customer assignments
     rfm_export = rfm[["CustomerID", "recency", "frequency", "monetary", "cluster", "segment_name"]].copy()
     rfm_path = os.path.join(OUTPUT_DIR, "rfm_segmented_customers.csv")
-    rfm_export.to_csv(rfm_path, index=False)
+    rfm_export.to_csv(rfm_path, index=False, encoding="utf-8")
     print(f"[Segmentation] Exported segmented customers to: {rfm_path}")
 
     return k_df, profile, rfm
@@ -244,7 +244,7 @@ def run_market_basket_analysis(df):
     ]].copy()
 
     rules_path = os.path.join(OUTPUT_DIR, "apriori_surviving_rules.csv")
-    surviving.round(3).to_csv(rules_path, index=False)
+    surviving.round(3).to_csv(rules_path, index=False, encoding="utf-8")
     print("\nTop 10 Association Rules by Lift:")
     print(surviving.head(10).round(3).to_string(index=False))
     print(f"\n[Market Basket] Saved surviving rules to: {rules_path}")
