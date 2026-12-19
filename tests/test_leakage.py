@@ -12,8 +12,12 @@ from ml_pipeline.clv_engine import load_and_clean_data, build_time_split_feature
 def test_observation_window_temporal_integrity():
     """Verify that feature calculation window strictly precedes the cutoff date."""
     df = load_and_clean_data()
+    assert not df.empty, "Loaded dataframe should not be empty"
     obs_df = df[df["InvoiceDate"] < CUTOFF_DATE]
     pred_df = df[df["InvoiceDate"] >= CUTOFF_DATE]
+
+    assert not obs_df.empty, "Observation dataframe should not be empty"
+    assert not pred_df.empty, "Prediction dataframe should not be empty"
 
     # No observation transactions can cross into future
     assert obs_df["InvoiceDate"].max() < CUTOFF_DATE, "Leakage detected: observation window has timestamps >= cutoff"
