@@ -11,6 +11,7 @@ def test_safe_select_query_allowed() -> None:
     """Verify that standard SELECT queries pass validation."""
     query = "SELECT category, SUM(sales) FROM india_orders GROUP BY category"
     clamped = validate_and_clamp_sql(query)
+    assert clamped is not None
     assert clamped.startswith("SELECT")
     assert "LIMIT 100" in clamped
 
@@ -18,6 +19,7 @@ def test_safe_with_query_allowed() -> None:
     """Verify that CTE (WITH) queries pass validation."""
     query = "WITH high_orders AS (SELECT * FROM india_orders WHERE sales > 1000) SELECT COUNT(*) FROM high_orders"
     clamped = validate_and_clamp_sql(query)
+    assert clamped is not None
     assert clamped.startswith("WITH")
     assert "LIMIT 100" in clamped
 
@@ -40,9 +42,17 @@ def test_limit_clamping() -> None:
     """Verify that excessively large row limits are clamped to 100."""
     query_with_large_limit = "SELECT * FROM india_orders LIMIT 5000"
     clamped = validate_and_clamp_sql(query_with_large_limit)
+    assert clamped is not None
     assert "LIMIT 100" in clamped
     assert "LIMIT 5000" not in clamped
 
     query_with_small_limit = "SELECT * FROM india_orders LIMIT 10"
     clamped_small = validate_and_clamp_sql(query_with_small_limit)
+    assert clamped_small is not None
     assert "LIMIT 10" in clamped_small
+
+def test_none_or_empty_query_raises_exception() -> None:
+    """Verify that None or empty queries are safely rejected via exception validation."""
+    for invalid_query in [None, "", "   "]:
+        with pytest.raises((SecurityException, ValueError, TypeError)):
+            validate_and_clamp_sql(invalid_query)
