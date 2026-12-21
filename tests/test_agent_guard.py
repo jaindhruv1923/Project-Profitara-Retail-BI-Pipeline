@@ -36,6 +36,12 @@ def test_destructive_keywords_rejected() -> None:
         with pytest.raises(SecurityException):
             validate_and_clamp_sql(q)
 
+def test_none_or_empty_query_rejected() -> None:
+    """Verify that None or empty queries raise SecurityException or ValueError."""
+    for invalid_query in [None, "", "   "]:
+        with pytest.raises((SecurityException, ValueError, TypeError)):
+            validate_and_clamp_sql(invalid_query)
+
 def test_limit_clamping() -> None:
     """Verify that excessively large row limits are clamped to 100."""
     query_with_large_limit = "SELECT * FROM india_orders LIMIT 5000"
