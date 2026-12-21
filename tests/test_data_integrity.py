@@ -15,7 +15,7 @@ if not os.path.exists(INDIA_CSV):
 
 def test_sql_vs_pandas_reconciliation():
     """Verify exact financial and volume reconciliation between pandas CSV and DuckDB table."""
-    df_pd = pd.read_csv(INDIA_CSV)
+    df_pandas = pd.read_csv(INDIA_CSV)
     
     con = duckdb.connect(DB_PATH, read_only=True)
     res = con.execute("""
@@ -30,15 +30,15 @@ def test_sql_vs_pandas_reconciliation():
     con.close()
 
     # Reconcile row counts
-    assert len(df_pd) == res["row_count"] == 10000, "Row count mismatch between pandas and DuckDB"
+    assert len(df_pandas) == res["row_count"] == 10000, "Row count mismatch between pandas and DuckDB"
     # Reconcile orders
-    assert df_pd["Order ID"].nunique() == res["total_orders"] == 4918, "Order count mismatch"
+    assert df_pandas["Order ID"].nunique() == res["total_orders"] == 4918, "Order count mismatch"
     # Reconcile customers
-    assert df_pd["Customer ID"].nunique() == res["total_customers"] == 1448, "Customer count mismatch"
+    assert df_pandas["Customer ID"].nunique() == res["total_customers"] == 1448, "Customer count mismatch"
     # Reconcile total sales
-    assert np.isclose(df_pd["Sales"].sum(), res["total_sales"], atol=1e-2), "Sales sum mismatch"
+    assert np.isclose(df_pandas["Sales"].sum(), res["total_sales"], atol=1e-2), "Sales sum mismatch"
     # Reconcile total profit
-    assert np.isclose(df_pd["Profit"].sum(), res["total_profit"], atol=1e-2), "Profit sum mismatch"
+    assert np.isclose(df_pandas["Profit"].sum(), res["total_profit"], atol=1e-2), "Profit sum mismatch"
 
 def test_unique_customer_identifiers_in_segments():
     """Ensure no duplicate customer IDs in segmentation tables."""
