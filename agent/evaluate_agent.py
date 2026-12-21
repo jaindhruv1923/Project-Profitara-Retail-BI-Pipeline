@@ -5,6 +5,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import duckdb
+import numpy as np
 import pandas as pd
 from agent.analyst_agent import ask_analyst_agent, DB_PATH
 
