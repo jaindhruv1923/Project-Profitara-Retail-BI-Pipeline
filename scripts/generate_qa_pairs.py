@@ -148,24 +148,23 @@ PAIRS = [
 ]
 
 def generate():
-    con = duckdb.connect(DB_PATH, read_only=True)
+    connection = duckdb.connect(DB_PATH, read_only=True)
     records = []
     fixtures = {}
 
     print(f"Validating and generating {len(PAIRS)} QA pairs...")
-    for idx, (q, sql, table, complexity) in enumerate(PAIRS, 1):
-        # Validate that SQL executes without error on DuckDB
+    for idx, (question_text, sql, table, complexity) in enumerate(PAIRS, 1):
         try:
-            res = con.execute(sql).fetchdf()
+            res = connection.execute(sql).fetchdf()
             assert len(res) > 0, "Query returned 0 rows"
-        except Exception as e:
-            print(f"Error on pair {idx}: {q}\nSQL: {sql}\nError: {e}")
-            raise e
+        except Exception as exception_obj:
+            print(f"Error on pair {idx}: {question_text}\nSQL: {sql}\nError: {exception_obj}")
+            raise exception_obj
 
-        fixtures[q] = sql
+        fixtures[question_text] = sql
         records.append({
             "id": idx,
-            "question": q,
+            "question": question_text,
             "reference_sql": sql,
             "table_used": table,
             "complexity": complexity,
@@ -173,14 +172,12 @@ def generate():
             "reviewer_notes": "Pending user review (mark correct/incorrect)"
         })
 
-    con.close()
+    connection.close()
 
-    # Save to QA_PAIRS_TO_REVIEW.csv
     df_qa = pd.DataFrame(records)
     df_qa.to_csv(QA_CSV_PATH, index=False)
     print(f"Saved {len(df_qa)} pairs to {QA_CSV_PATH} with status 'machine-generated, unreviewed'.")
 
-    # Save to agent/fixtures.json
     with open(FIXTURES_PATH, "w", encoding="utf-8") as f:
         json.dump(fixtures, f, indent=2)
     print(f"Saved {len(fixtures)} fixtures to {FIXTURES_PATH}.")
