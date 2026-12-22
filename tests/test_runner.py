@@ -25,7 +25,7 @@ def test_run_step_exits_with_subprocess_return_code(monkeypatch):
     monkeypatch.setattr(
         run_all.subprocess,
         "run",
-        lambda command, **kwargs: SimpleNamespace(returncode=7),
+        lambda *args, **kwargs: SimpleNamespace(returncode=7),
     )
 
     with pytest.raises(SystemExit) as exc_info:
@@ -34,10 +34,10 @@ def test_run_step_exits_with_subprocess_return_code(monkeypatch):
     assert exc_info.value.code == 7
 
 
-@pytest.mark.parametrize("command", ["python script.py", "", [], None])
-def test_run_step_rejects_shell_strings_and_empty_commands(command):
+@pytest.mark.parametrize("invalid_command", ["python script.py", "", [], None])
+def test_run_step_rejects_shell_strings_and_empty_commands(invalid_command):
     with pytest.raises((TypeError, ValueError)):
-        run_all.run_step("invalid command", command)
+        run_all.run_step("invalid command", invalid_command)
 
 
 def test_run_step_rejects_empty_arguments():
