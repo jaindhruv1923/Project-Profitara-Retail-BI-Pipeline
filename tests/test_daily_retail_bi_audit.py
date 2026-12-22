@@ -17,8 +17,8 @@ class TestDailyRetailBIAudit(unittest.TestCase):
         metrics = benchmark_analytics()
         self.assertEqual(metrics["transactions_analyzed"], 10000)
         self.assertIsInstance(metrics["aggregate_gmv_inr"], float)
-        self.assertAlmostEqual(metrics["clv_r2_metric"], 0.0931, places=3)   # read from reports/clv_model_benchmarks.csv
-        self.assertAlmostEqual(metrics["churn_auc_metric"], 0.7636, places=3)   # read from reports/churn_model_benchmarks.csv
+        self.assertAlmostEqual(metrics["clv_r2_metric"], 0.0931, places=3)
+        self.assertAlmostEqual(metrics["churn_auc_metric"], 0.7636, places=3)
         self.assertGreaterEqual(metrics["query_latency_ms"], 0.0)
 
     @patch("scripts.daily_retail_bi_audit.AUDIT_MD")
