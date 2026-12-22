@@ -25,7 +25,7 @@ def test_run_step_exits_with_subprocess_return_code(monkeypatch):
     monkeypatch.setattr(
         run_all.subprocess,
         "run",
-        lambda command, **kwargs: SimpleNamespace(returncode=7),
+        lambda *args, **kwargs: SimpleNamespace(returncode=7),
     )
 
     with pytest.raises(SystemExit) as exc_info:

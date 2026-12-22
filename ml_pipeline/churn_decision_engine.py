@@ -188,7 +188,7 @@ def run_churn_decision_pipeline():
     margin = assumptions["retail_gross_margin_pct"]
     resp_rate = assumptions["winback_response_rate"]
     budget = assumptions["marketing_budget_gbp"]
-    max_contacts = int(budget // cost)  # e.g. £1,500 / £5 = 300 customers
+    max_contacts = int(budget // cost) if cost > 0 else 0
 
     test_df["prob_churn"] = probs_logit
     # Expected Value Formula:
@@ -228,6 +228,7 @@ def run_churn_decision_pipeline():
         simulated_expected_net_profit = pcohort["expected_net_value"].sum()
         total_historical_spend = pcohort["monetary_obs"].sum()
         future_spend_at_stake = pcohort["pred_clv"].sum()
+        actual_churn_capture_rate = f"{(actual_churners_reached / n_targeted * 100):.1f}%" if n_targeted > 0 else "0.0%"
 
         policy_comparison.append({
             "policy": pname,
@@ -235,7 +236,7 @@ def run_churn_decision_pipeline():
             "total_campaign_cost_gbp": round(total_cost, 2),
             "simulated_net_value_gbp": round(simulated_expected_net_profit, 2),
             "actual_churners_reached": int(actual_churners_reached),
-            "actual_churn_capture_rate": f"{actual_churners_reached/n_targeted*100:.1f}%",
+            "actual_churn_capture_rate": actual_churn_capture_rate,
             "future_clv_at_stake_gbp": round(future_spend_at_stake, 2)
         })
 
@@ -255,7 +256,7 @@ def run_churn_decision_pipeline():
 
     for c in cost_grid:
         for r in resp_grid:
-            cap = int(budget // c)
+            cap = int(budget // c) if c > 0 else 0
             temp_ev = (test_df["prob_churn"] * r * test_df["pred_clv"] * margin) - c
             top_ev = temp_ev[temp_ev > 0].sort_values(ascending=False).head(cap)
             sim_net = top_ev.sum()
