@@ -46,3 +46,24 @@ def test_limit_clamping() -> None:
     query_with_small_limit = "SELECT * FROM india_orders LIMIT 10"
     clamped_small = validate_and_clamp_sql(query_with_small_limit)
     assert "LIMIT 10" in clamped_small
+
+
+def test_none_or_empty_query_rejected() -> None:
+    """Verify None, empty, and whitespace-only queries raise SecurityException."""
+    for bad_input in (None, "", "   "):
+        with pytest.raises(SecurityException):
+            validate_and_clamp_sql(bad_input)
+
+
+def test_suggest_chart_type_handles_numeric_frames() -> None:
+    """Verify chart suggestion works without NameError on common result shapes."""
+    import pandas as pd
+    from agent.analyst_agent import suggest_chart_type
+
+    assert suggest_chart_type(pd.DataFrame()) == "table"
+    line_df = pd.DataFrame({"month": ["2025-01", "2025-02"], "sales": [10.0, 20.0]})
+    assert suggest_chart_type(line_df) == "line"
+    pie_df = pd.DataFrame({"category": ["A", "B", "C"], "sales": [10, 20, 30]})
+    assert suggest_chart_type(pie_df) == "pie"
+    bar_df = pd.DataFrame({"city": [f"City{i}" for i in range(6)], "sales": list(range(6))})
+    assert suggest_chart_type(bar_df) == "bar"

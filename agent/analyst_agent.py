@@ -3,6 +3,7 @@ import sys
 import re
 import json
 import duckdb
+import numpy as np
 import pandas as pd
 import requests
 
@@ -82,6 +83,8 @@ def validate_and_clamp_sql(sql_query: str) -> str:
     2. Rejects any DDL, DML, or administrative commands
     3. Enforces an upper row limit of 100
     """
+    if not isinstance(sql_query, str) or not sql_query.strip():
+        raise SecurityException("Security Guard: SQL query must be a non-empty string.")
     cleaned = sql_query.strip().rstrip(";")
     # Strip comments
     cleaned = re.sub(r"--[^\n]*", "", cleaned).strip()
@@ -171,17 +174,20 @@ def suggest_chart_type(df: pd.DataFrame) -> str:
     if len(df) == 0:
         return "table"
     n_cols = len(df.columns)
-    col_types = [df[col].dtype for col in df.columns]
 
     if n_cols == 2:
-        if np.issubdtype(col_types[1], np.number):
+        if pd.api.types.is_numeric_dtype(df.iloc[:, 1]):
             if any(term in df.columns[0].lower() for term in ["month", "date", "year", "quarter"]):
                 return "line"
             elif df[df.columns[0]].nunique() <= 5:
                 return "pie"
             else:
                 return "bar"
-    elif n_cols == 3 and np.issubdtype(col_types[1], np.number) and np.issubdtype(col_types[2], np.number):
+    elif (
+        n_cols == 3
+        and pd.api.types.is_numeric_dtype(df.iloc[:, 1])
+        and pd.api.types.is_numeric_dtype(df.iloc[:, 2])
+    ):
         return "bar"
     return "table"
 
