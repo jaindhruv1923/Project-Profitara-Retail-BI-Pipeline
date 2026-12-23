@@ -1,14 +1,14 @@
 import os
 import json
+from typing import List, Tuple, Dict, Any
 import duckdb
 import pandas as pd
 
-DB_PATH = os.path.join("data", "profitara.duckdb")
-QA_CSV_PATH = "QA_PAIRS_TO_REVIEW.csv"
-FIXTURES_PATH = os.path.join("agent", "fixtures.json")
+DB_PATH: str = os.path.join("data", "profitara.duckdb")
+QA_CSV_PATH: str = "QA_PAIRS_TO_REVIEW.csv"
+FIXTURES_PATH: str = os.path.join("agent", "fixtures.json")
 
-PAIRS = [
-    # Core Financial & Volume KPIs
+PAIRS: List[Tuple[str, str, str, str]] = [
     ("What is the total sales revenue across all orders?",
      "SELECT ROUND(SUM(sales), 2) AS total_revenue FROM india_orders",
      "india_orders", "Simple"),
@@ -24,8 +24,6 @@ PAIRS = [
     ("What is the average discount percentage applied across all transactions?",
      "SELECT ROUND(AVG(discount) * 100, 2) AS avg_discount_pct FROM india_orders",
      "india_orders", "Simple"),
-
-    # Category & Product Performance
     ("What are the total sales and profit by product category?",
      "SELECT category, ROUND(SUM(sales), 2) AS sales, ROUND(SUM(profit), 2) AS profit FROM india_orders GROUP BY category ORDER BY sales DESC",
      "india_orders", "Medium"),
@@ -44,8 +42,6 @@ PAIRS = [
     ("Which 5 products have the highest total quantity sold?",
      "SELECT product_name, SUM(quantity) AS total_units FROM india_orders GROUP BY product_name ORDER BY total_units DESC LIMIT 5",
      "india_orders", "Simple"),
-
-    # Delivery SLA & Shipping Modes
     ("What is the revenue and order breakdown by delivery SLA mode?",
      "SELECT ship_mode, COUNT(DISTINCT order_id) AS orders, ROUND(SUM(sales), 2) AS revenue FROM india_orders GROUP BY ship_mode ORDER BY revenue DESC",
      "india_orders", "Medium"),
@@ -55,8 +51,6 @@ PAIRS = [
     ("What is the average order value for Instant 10-15 min delivery?",
      "SELECT ROUND(SUM(sales) / COUNT(DISTINCT order_id), 2) AS instant_aov FROM india_orders WHERE ship_mode = 'Instant (10-15 min)'",
      "india_orders", "Simple"),
-
-    # Geographic & Regional Breakdown
     ("What are the total sales and profit by geographic region?",
      "SELECT region, ROUND(SUM(sales), 2) AS total_sales, ROUND(SUM(profit), 2) AS total_profit FROM india_orders GROUP BY region ORDER BY total_sales DESC",
      "india_orders", "Simple"),
@@ -69,8 +63,6 @@ PAIRS = [
     ("Which state has the lowest profit margin?",
      "SELECT state, ROUND(SUM(profit) / NULLIF(SUM(sales), 0) * 100, 2) AS margin_pct FROM india_orders GROUP BY state ORDER BY margin_pct ASC LIMIT 1",
      "india_orders", "Medium"),
-
-    # Customer Segments & RFM Analytics
     ("What is the customer count and revenue share of each customer segment?",
      "SELECT segment_name, COUNT(*) AS customer_count, ROUND(SUM(monetary), 2) AS total_revenue FROM customer_segments GROUP BY segment_name ORDER BY total_revenue DESC",
      "customer_segments", "Medium"),
@@ -83,8 +75,6 @@ PAIRS = [
     ("What is the average recency in days for At-Risk customers?",
      "SELECT ROUND(AVG(recency), 1) AS avg_recency FROM customer_segments WHERE segment_name = 'At-Risk / Lapsing Spenders'",
      "customer_segments", "Simple"),
-
-    # Discount Impact & Revenue Leakage
     ("How many orders received a discount of 30% or more?",
      "SELECT COUNT(DISTINCT order_id) AS high_discount_orders FROM india_orders WHERE discount >= 0.30",
      "india_orders", "Simple"),
@@ -94,8 +84,6 @@ PAIRS = [
     ("What is the average profit margin when discount is zero versus when discount is greater than 20%?",
      "SELECT CASE WHEN discount = 0 THEN 'No Discount' ELSE 'Discount > 20%' END AS discount_group, ROUND(SUM(profit) / NULLIF(SUM(sales), 0) * 100, 2) AS margin_pct FROM india_orders WHERE discount = 0 OR discount > 0.20 GROUP BY CASE WHEN discount = 0 THEN 'No Discount' ELSE 'Discount > 20%' END",
      "india_orders", "Complex"),
-
-    # Customer Lifetime Value & Win-Back Optimization
     ("Who are the top 10 customers with the highest predicted future spend in CLV?",
      "SELECT customerid, predspend_rf FROM clv_predictions ORDER BY predspend_rf DESC LIMIT 10",
      "clv_predictions", "Simple"),
@@ -114,8 +102,6 @@ PAIRS = [
     ("Who are the top 5 win-back targets ranked by expected net value?",
      "SELECT customerid, prob_churn, pred_clv, expected_net_value FROM winback_targets ORDER BY expected_net_value DESC LIMIT 5",
      "winback_targets", "Simple"),
-
-    # Market Basket Analysis (Apriori Rules)
     ("What are the top 5 association rules with the highest statistical lift?",
      "SELECT rule_expression, lift, confidence FROM association_rules ORDER BY lift DESC LIMIT 5",
      "association_rules", "Simple"),
@@ -125,8 +111,6 @@ PAIRS = [
     ("What is the maximum lift found among the surviving cross-sell rules?",
      "SELECT ROUND(MAX(lift), 3) AS max_lift FROM association_rules",
      "association_rules", "Simple"),
-
-    # Monthly Trends & Cohorts
     ("What was the monthly revenue in October 2025?",
      "SELECT ROUND(SUM(sales), 2) AS oct_2025_revenue FROM india_orders WHERE STRFTIME(order_date, '%Y-%m') = '2025-10'",
      "india_orders", "Simple"),
@@ -147,14 +131,13 @@ PAIRS = [
      "india_orders", "Complex")
 ]
 
-def generate():
-    con = duckdb.connect(DB_PATH, read_only=True)
-    records = []
-    fixtures = {}
+def generate() -> None:
+    con: duckdb.DuckDBPyConnection = duckdb.connect(DB_PATH, read_only=True)
+    records: List[Dict[str, Any]] = []
+    fixtures: Dict[str, str] = {}
 
     print(f"Validating and generating {len(PAIRS)} QA pairs...")
     for idx, (q, sql, table, complexity) in enumerate(PAIRS, 1):
-        # Validate that SQL executes without error on DuckDB
         try:
             res = con.execute(sql).fetchdf()
             assert len(res) > 0, "Query returned 0 rows"
@@ -175,12 +158,10 @@ def generate():
 
     con.close()
 
-    # Save to QA_PAIRS_TO_REVIEW.csv
     df_qa = pd.DataFrame(records)
     df_qa.to_csv(QA_CSV_PATH, index=False)
     print(f"Saved {len(df_qa)} pairs to {QA_CSV_PATH} with status 'machine-generated, unreviewed'.")
 
-    # Save to agent/fixtures.json
     with open(FIXTURES_PATH, "w", encoding="utf-8") as f:
         json.dump(fixtures, f, indent=2)
     print(f"Saved {len(fixtures)} fixtures to {FIXTURES_PATH}.")

@@ -45,6 +45,7 @@ retention_counts AS (
         c.month_number,
         COUNT(DISTINCT c.customer_id) AS active_customers
     FROM customer_orders c
+    WHERE c.month_number <= 11
     GROUP BY c.cohort_month, c.month_number
 )
 SELECT 
@@ -55,7 +56,6 @@ SELECT
     ROUND((r.active_customers * 100.0) / s.cohort_size, 2) AS retention_pct
 FROM retention_counts r
 JOIN cohort_sizes s ON r.cohort_month = s.cohort_month
-WHERE r.month_number <= 11
 ORDER BY cohort, month_number;
 
 
