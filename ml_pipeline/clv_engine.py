@@ -121,7 +121,6 @@ def run_clv_pipeline():
         OrderAmount=("TotalAmount", "sum")
     ).reset_index()
 
-    cutoff_ts = CUTOFF_DATE
     lifetimes_rfm = cust_orders.groupby("CustomerID").agg(
         first_order=("InvoiceDate", "min"),
         last_order=("InvoiceDate", "max"),
@@ -131,7 +130,7 @@ def run_clv_pipeline():
 
     lifetimes_rfm["frequency_repeat"] = lifetimes_rfm["total_orders"] - 1
     lifetimes_rfm["recency_weeks"] = (lifetimes_rfm["last_order"] - lifetimes_rfm["first_order"]).dt.total_seconds() / (7 * 24 * 3600)
-    lifetimes_rfm["T_weeks"] = (cutoff_ts - lifetimes_rfm["first_order"]).dt.total_seconds() / (7 * 24 * 3600)
+    lifetimes_rfm["T_weeks"] = (CUTOFF_DATE - lifetimes_rfm["first_order"]).dt.total_seconds() / (7 * 24 * 3600)
 
     train_rfm = lifetimes_rfm[lifetimes_rfm["CustomerID"].isin(train_data["CustomerID"])].copy()
     test_rfm = lifetimes_rfm[lifetimes_rfm["CustomerID"].isin(test_data["CustomerID"])].copy()
@@ -144,7 +143,7 @@ def run_clv_pipeline():
     ggf.fit(repeat_train["frequency_repeat"], repeat_train["monetary_mean"])
 
     test_rfm_merged = pd.DataFrame({"CustomerID": test_ids}).merge(test_rfm, on="CustomerID", how="left")
-    t_weeks = (pd.to_datetime("2011-12-09") - cutoff_ts).total_seconds() / (7 * 24 * 3600)
+    t_weeks = (pd.to_datetime("2011-12-09") - CUTOFF_DATE).total_seconds() / (7 * 24 * 3600)
 
     exp_trans = bgf.predict(
         t_weeks, test_rfm_merged["frequency_repeat"], test_rfm_merged["recency_weeks"], test_rfm_merged["T_weeks"]
