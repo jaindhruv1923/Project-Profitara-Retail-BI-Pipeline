@@ -10,13 +10,9 @@ os.makedirs(DATA_DIR, exist_ok=True)
 
 CSV_OUTPUT_PATH = os.path.join(DATA_DIR, "online_retail_II.csv")
 
-# Known primary and mirror URLs for UCI Online Retail (541,909 rows, 2010-2011) and Online Retail II
 URLS = [
-    # UCI Online Retail (matching 541,909 transactions, CustomerID/UnitPrice/InvoiceNo schema)
     "https://archive.ics.uci.edu/static/public/352/online+retail.zip",
-    # UCI Online Retail II as fallback (normalized to CustomerID/UnitPrice/InvoiceNo)
     "https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip",
-    # GitHub mirrors
     "https://raw.githubusercontent.com/datagy/data/main/online_retail_II.csv",
     "https://raw.githubusercontent.com/datasets/online-retail-dataset/master/data/online_retail.csv"
 ]
@@ -32,7 +28,8 @@ def _normalize_schema(df):
 
 def download_and_extract():
     if os.path.exists(CSV_OUTPUT_PATH) and os.path.getsize(CSV_OUTPUT_PATH) > 1000000:
-        print(f"Dataset already exists at: {CSV_OUTPUT_PATH} ({os.path.getsize(CSV_OUTPUT_PATH):,} bytes)")
+        csv_size = os.path.getsize(CSV_OUTPUT_PATH)
+        print(f"Dataset already exists at: {CSV_OUTPUT_PATH} ({csv_size:,} bytes)")
         return CSV_OUTPUT_PATH
 
     print("Attempting to download real retail dataset...")
