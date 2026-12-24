@@ -21,8 +21,10 @@ from ml_pipeline.models import (
 
 
 class TestLinearRegressionModel(unittest.TestCase):
-    def test_fit_and_predict(self):
+    def setUp(self):
         np.random.seed(42)
+
+    def test_fit_and_predict(self):
         X = np.random.randn(50, 3)
         w_true = np.array([2.0, -1.0, 0.5])
         y = X @ w_true + 3.0 + np.random.randn(50) * 0.01
@@ -39,8 +41,10 @@ class TestLinearRegressionModel(unittest.TestCase):
 
 
 class TestLogisticRegressionModel(unittest.TestCase):
-    def test_fit_and_predict(self):
+    def setUp(self):
         np.random.seed(42)
+
+    def test_fit_and_predict(self):
         X = np.random.randn(100, 2)
         y = (X[:, 0] + X[:, 1] > 0).astype(int)
 
@@ -56,8 +60,10 @@ class TestLogisticRegressionModel(unittest.TestCase):
 
 
 class TestDecisionTreeRegressor(unittest.TestCase):
-    def test_fit_and_predict(self):
+    def setUp(self):
         np.random.seed(42)
+
+    def test_fit_and_predict(self):
         X = np.random.randn(60, 2)
         y = X[:, 0] * 2.0 + X[:, 1]
 
@@ -70,8 +76,10 @@ class TestDecisionTreeRegressor(unittest.TestCase):
 
 
 class TestRandomForestRegressor(unittest.TestCase):
-    def test_fit_and_predict(self):
+    def setUp(self):
         np.random.seed(42)
+
+    def test_fit_and_predict(self):
         X = np.random.randn(50, 4)
         y = X[:, 0] + X[:, 1]
 
@@ -84,8 +92,10 @@ class TestRandomForestRegressor(unittest.TestCase):
 
 
 class TestGradientBoostingRegressor(unittest.TestCase):
-    def test_fit_and_predict(self):
+    def setUp(self):
         np.random.seed(42)
+
+    def test_fit_and_predict(self):
         X = np.random.randn(50, 2)
         y = X[:, 0] * 3.0
 
@@ -98,6 +108,9 @@ class TestGradientBoostingRegressor(unittest.TestCase):
 
 
 class TestMetricsAndUtils(unittest.TestCase):
+    def setUp(self):
+        np.random.seed(42)
+
     def test_r2_mae_rmse(self):
         y_true = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         y_pred = np.array([1.1, 1.9, 3.2, 3.8, 5.1])
@@ -129,7 +142,6 @@ class TestMetricsAndUtils(unittest.TestCase):
         self.assertAlmostEqual(upper, 0.1, places=2)
 
     def test_permutation_importance(self):
-        np.random.seed(42)
         X = np.random.randn(40, 2)
         y = X[:, 0] * 5.0
 
