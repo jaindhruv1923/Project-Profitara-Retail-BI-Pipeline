@@ -17,17 +17,16 @@ def test_sql_vs_pandas_reconciliation():
     """Verify exact financial and volume reconciliation between pandas CSV and DuckDB table."""
     df_pd = pd.read_csv(INDIA_CSV)
     
-    con = duckdb.connect(DB_PATH, read_only=True)
-    res = con.execute("""
-        SELECT 
-            COUNT(*) AS row_count,
-            COUNT(DISTINCT order_id) AS total_orders,
-            COUNT(DISTINCT customer_id) AS total_customers,
-            ROUND(SUM(sales), 2) AS total_sales,
-            ROUND(SUM(profit), 2) AS total_profit
-        FROM india_orders
-    """).fetchdf().iloc[0]
-    con.close()
+    with duckdb.connect(DB_PATH, read_only=True) as con:
+        res = con.execute("""
+            SELECT 
+                COUNT(*) AS row_count,
+                COUNT(DISTINCT order_id) AS total_orders,
+                COUNT(DISTINCT customer_id) AS total_customers,
+                ROUND(SUM(sales), 2) AS total_sales,
+                ROUND(SUM(profit), 2) AS total_profit
+            FROM india_orders
+        """).fetchdf().iloc[0]
 
     # Reconcile row counts
     assert len(df_pd) == res["row_count"] == 10000, "Row count mismatch between pandas and DuckDB"
@@ -42,14 +41,12 @@ def test_sql_vs_pandas_reconciliation():
 
 def test_unique_customer_identifiers_in_segments():
     """Ensure no duplicate customer IDs in segmentation tables."""
-    con = duckdb.connect(DB_PATH, read_only=True)
-    seg_counts = con.execute("SELECT customerid, COUNT(*) AS cnt FROM customer_segments GROUP BY customerid HAVING cnt > 1").fetchall()
-    con.close()
+    with duckdb.connect(DB_PATH, read_only=True) as con:
+        seg_counts = con.execute("SELECT customerid, COUNT(*) AS cnt FROM customer_segments GROUP BY customerid HAVING cnt > 1").fetchall()
     assert len(seg_counts) == 0, f"Found duplicate customer IDs in segmentation table: {seg_counts[:5]}"
 
 def test_positive_financial_values():
     """Ensure sales amounts in fact tables are strictly positive."""
-    con = duckdb.connect(DB_PATH, read_only=True)
-    neg_sales = con.execute("SELECT COUNT(*) FROM india_orders WHERE sales <= 0").fetchone()[0]
-    con.close()
+    with duckdb.connect(DB_PATH, read_only=True) as con:
+        neg_sales = con.execute("SELECT COUNT(*) FROM india_orders WHERE sales <= 0").fetchone()[0]
     assert neg_sales == 0, f"Found {neg_sales} non-positive sales rows in india_orders"

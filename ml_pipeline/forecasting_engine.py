@@ -24,6 +24,14 @@ os.makedirs(os.path.join(OUTPUT_DIR, "figures"), exist_ok=True)
 SEED = 42
 
 def load_weekly_revenue_series(path=DATA_PATH):
+    """Loads and aggregates the weekly revenue series from the retail dataset.
+
+    Args:
+        path (str): File path to the raw CSV dataset.
+
+    Returns:
+        pd.DataFrame: A DataFrame containing 'Week_End' and 'Revenue' columns.
+    """
     print(f"[Forecasting] Loading real retail dataset: {path}...")
     df = pd.read_csv(path)
     df = df.dropna(subset=["CustomerID"]).copy()
@@ -55,6 +63,14 @@ class HoltWintersDoubleExponential:
         self.trend_ = None
 
     def fit(self, y):
+        """Fits the double exponential smoothing model to the given time series data.
+
+        Args:
+            y (array-like): Input time series values.
+
+        Returns:
+            HoltWintersDoubleExponential: The fitted model instance.
+        """
         y = np.asarray(y, dtype=np.float64)
         n = len(y)
 
@@ -85,10 +101,27 @@ class HoltWintersDoubleExponential:
         return self
 
     def forecast(self, h):
+        """Generates h-step ahead forecasts based on fitted level and trend.
+
+        Args:
+            h (int): Number of periods to forecast ahead.
+
+        Returns:
+            np.ndarray: Array of forecasted values.
+        """
         indices = np.arange(1, h + 1, dtype=np.float64)
         return self.level_ + indices * self.trend_
 
 def create_autoregressive_lags(series, n_lags=4):
+    """Creates autoregressive lag features and rolling statistics for machine learning.
+
+    Args:
+        series (array-like): Input time series data.
+        n_lags (int): Number of lag steps to include.
+
+    Returns:
+        tuple: A tuple of (X, y) numpy arrays for regression training.
+    """
     y = np.asarray(series, dtype=np.float64)
     X_list, y_list = [], []
     for i in range(n_lags, len(y)):
@@ -101,12 +134,26 @@ def create_autoregressive_lags(series, n_lags=4):
     return np.array(X_list), np.array(y_list)
 
 def compute_mape(y_true, y_pred):
+    """Computes the Mean Absolute Percentage Error between true and predicted values.
+
+    Args:
+        y_true (array-like): Ground truth values.
+        y_pred (array-like): Predicted values.
+
+    Returns:
+        float: The MAPE percentage value.
+    """
     y_true = np.asarray(y_true, dtype=np.float64)
     y_pred = np.asarray(y_pred, dtype=np.float64)
     mask = (y_true != 0)
     return float(np.mean(np.abs((y_true[mask] - y_pred[mask]) / y_true[mask])) * 100.0)
 
 def run_rolling_origin_backtest():
+    """Executes a rolling-origin backtest for time series forecasting models across multiple folds.
+
+    Returns:
+        tuple: (overall_summary DataFrame, df_eval DataFrame) with backtest metrics.
+    """
     weekly = load_weekly_revenue_series()
     values = weekly["Revenue"].values
     n_total = len(values)

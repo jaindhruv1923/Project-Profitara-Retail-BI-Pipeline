@@ -157,12 +157,12 @@ def style_chart(fig, title=None, height=380):
     layout_update = {
         "paper_bgcolor": "rgba(0,0,0,0)",
         "plot_bgcolor": "rgba(0,0,0,0)",
-        "font": dict(family="Atkinson Hyperlegible, sans-serif"),
-        "margin": dict(l=24, r=24, t=44 if title else 24, b=24),
+        "font": {"family": "Atkinson Hyperlegible, sans-serif"},
+        "margin": {"l": 24, "r": 24, "t": 44 if title else 24, "b": 24},
         "height": height,
     }
     if title:
-        layout_update["title"] = dict(text=title, font=dict(size=14, color=None))
+        layout_update["title"] = {"text": title, "font": {"size": 14, "color": None}}
     fig.update_layout(**layout_update)
     fig.update_xaxes(showgrid=True, gridcolor="rgba(128, 128, 128, 0.15)")
     fig.update_yaxes(showgrid=True, gridcolor="rgba(128, 128, 128, 0.15)")
