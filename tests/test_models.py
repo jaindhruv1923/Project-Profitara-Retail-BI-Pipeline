@@ -35,6 +35,7 @@ class TestLinearRegressionModel(unittest.TestCase):
 
         self.assertIsNotNone(model.intercept)
         self.assertIsNotNone(model.weights)
+        self.assertIsNotNone(preds)
         self.assertEqual(len(model.weights), 3)
         self.assertAlmostEqual(float(model.intercept), 3.0, places=1)
         self.assertAlmostEqual(compute_r2(y, preds), 1.0, places=2)
@@ -53,6 +54,8 @@ class TestLogisticRegressionModel(unittest.TestCase):
         probs = model.predict_proba(X)
         preds = model.predict(X)
 
+        self.assertIsNotNone(probs)
+        self.assertIsNotNone(preds)
         self.assertEqual(probs.shape, (100, 2))
         self.assertTrue(np.all((probs >= 0.0) & (probs <= 1.0)))
         self.assertEqual(preds.shape, (100,))
@@ -71,6 +74,7 @@ class TestDecisionTreeRegressor(unittest.TestCase):
         tree.fit(X, y)
         preds = tree.predict(X)
 
+        self.assertIsNotNone(preds)
         self.assertEqual(preds.shape, (60,))
         self.assertIsNotNone(tree.root)
 
@@ -87,7 +91,9 @@ class TestRandomForestRegressor(unittest.TestCase):
         rf.fit(X, y)
         preds = rf.predict(X)
 
+        self.assertIsNotNone(preds)
         self.assertEqual(preds.shape, (50,))
+        self.assertIsNotNone(rf.trees)
         self.assertEqual(len(rf.trees), 5)
 
 
@@ -103,7 +109,9 @@ class TestGradientBoostingRegressor(unittest.TestCase):
         gbr.fit(X, y)
         preds = gbr.predict(X)
 
+        self.assertIsNotNone(preds)
         self.assertEqual(preds.shape, (50,))
+        self.assertIsNotNone(gbr.trees)
         self.assertEqual(len(gbr.trees), 10)
 
 
@@ -119,6 +127,9 @@ class TestMetricsAndUtils(unittest.TestCase):
         mae = compute_mae(y_true, y_pred)
         rmse = compute_rmse(y_true, y_pred)
 
+        self.assertIsNotNone(r2)
+        self.assertIsNotNone(mae)
+        self.assertIsNotNone(rmse)
         self.assertGreater(r2, 0.9)
         self.assertAlmostEqual(mae, 0.14, places=2)
         self.assertGreater(rmse, 0.0)
@@ -127,16 +138,20 @@ class TestMetricsAndUtils(unittest.TestCase):
         y_true = np.array([0, 0, 1, 1])
         y_proba = np.array([0.1, 0.2, 0.8, 0.9])
         auc = compute_roc_auc(y_true, y_proba)
+        self.assertIsNotNone(auc)
         self.assertAlmostEqual(auc, 1.0, places=2)
 
         y_single = np.array([1, 1, 1])
         auc_single = compute_roc_auc(y_single, y_proba[:3])
+        self.assertIsNotNone(auc_single)
         self.assertEqual(auc_single, 0.5)
 
     def test_bootstrap_ci(self):
         y_true = np.array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0])
         y_pred = y_true + 0.1
         lower, upper = compute_bootstrap_ci(y_true, y_pred, compute_mae, n_boot=50, seed=42)
+        self.assertIsNotNone(lower)
+        self.assertIsNotNone(upper)
         self.assertLessEqual(lower, upper)
         self.assertAlmostEqual(lower, 0.1, places=2)
         self.assertAlmostEqual(upper, 0.1, places=2)
@@ -148,6 +163,7 @@ class TestMetricsAndUtils(unittest.TestCase):
         model = LinearRegressionModel().fit(X, y)
         importances = compute_permutation_importance(model, X, y, compute_mae, n_repeats=3, seed=42)
 
+        self.assertIsNotNone(importances)
         self.assertEqual(len(importances), 2)
         self.assertGreater(importances[0], importances[1])
 
