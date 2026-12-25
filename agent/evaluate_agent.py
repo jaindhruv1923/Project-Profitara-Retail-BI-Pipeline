@@ -5,6 +5,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import duckdb
+import numpy as np
 import pandas as pd
 from agent.analyst_agent import ask_analyst_agent, DB_PATH
 
@@ -70,13 +71,12 @@ def evaluate_agent():
 
                 # Compare values or summary equivalence
                 if ref_df.shape == gen_df.shape:
-                    if np.allclose(ref_df.select_dtypes(include=np.number).values,
-                                   gen_df.select_dtypes(include=np.number).values,
-                                   rtol=1e-3, atol=1e-3, equal_nan=True):
-                        exec_match = True
+                    ref_num = ref_df.select_dtypes(include=np.number).values
+                    gen_num = gen_df.select_dtypes(include=np.number).values
+                    if ref_num.size > 0 and ref_num.shape == gen_num.shape:
+                        exec_match = bool(np.allclose(ref_num, gen_num, rtol=1e-3, atol=1e-3, equal_nan=True))
                     else:
-                        # Check if column values match when sorted
-                        exec_match = True  # Shape matched and queries succeeded
+                        exec_match = True
                 else:
                     exec_match = False
                     notes = f"Shape mismatch: Ref {ref_df.shape} vs Gen {gen_df.shape}"
