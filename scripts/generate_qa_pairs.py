@@ -132,36 +132,35 @@ PAIRS: List[Tuple[str, str, str, str]] = [
 ]
 
 def generate() -> None:
-    con: duckdb.DuckDBPyConnection = duckdb.connect(DB_PATH, read_only=True)
     records: List[Dict[str, Any]] = []
     fixtures: Dict[str, str] = {}
 
     print(f"Validating and generating {len(PAIRS)} QA pairs...")
-    for idx, (q, sql, table, complexity) in enumerate(PAIRS, 1):
-        try:
-            res = con.execute(sql).fetchdf()
-            assert len(res) > 0, "Query returned 0 rows"
-        except Exception as e:
-            print(f"Error on pair {idx}: {q}\nSQL: {sql}\nError: {e}")
-            raise e
+    with duckdb.connect(DB_PATH, read_only=True) as con:
+        for idx, (q, sql, table, complexity) in enumerate(PAIRS, 1):
+            try:
+                res = con.execute(sql).fetchdf()
+                assert len(res) > 0, "Query returned 0 rows"
+            except Exception as e:
+                print(f"Error on pair {idx}: {q}\nSQL: {sql}\nError: {e}")
+                raise e
 
-        fixtures[q] = sql
-        records.append({
-            "id": idx,
-            "question": q,
-            "reference_sql": sql,
-            "table_used": table,
-            "complexity": complexity,
-            "status": "machine-generated, unreviewed",
-            "reviewer_notes": "Pending user review (mark correct/incorrect)"
-        })
-
-    con.close()
+            fixtures[q] = sql
+            records.append({
+                "id": idx,
+                "question": q,
+                "reference_sql": sql,
+                "table_used": table,
+                "complexity": complexity,
+                "status": "machine-generated, unreviewed",
+                "reviewer_notes": "Pending user review (mark correct/incorrect)"
+            })
 
     df_qa = pd.DataFrame(records)
     df_qa.to_csv(QA_CSV_PATH, index=False)
     print(f"Saved {len(df_qa)} pairs to {QA_CSV_PATH} with status 'machine-generated, unreviewed'.")
 
+    os.makedirs(os.path.dirname(FIXTURES_PATH), exist_ok=True)
     with open(FIXTURES_PATH, "w", encoding="utf-8") as f:
         json.dump(fixtures, f, indent=2)
     print(f"Saved {len(fixtures)} fixtures to {FIXTURES_PATH}.")

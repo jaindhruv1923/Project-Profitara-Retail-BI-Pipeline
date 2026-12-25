@@ -9,6 +9,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
+from typing import Dict, Any, Tuple
+
 from ml_pipeline.models import (
     LogisticRegressionModel,
     compute_roc_auc,
@@ -23,12 +25,12 @@ OUTPUT_DIR = "reports"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 os.makedirs(os.path.join(OUTPUT_DIR, "figures"), exist_ok=True)
 
-def load_assumptions(path=CONFIG_PATH):
+def load_assumptions(path: str = CONFIG_PATH) -> Dict[str, Any]:
     with open(path, "r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
     return cfg["assumptions"]
 
-def load_data_and_features():
+def load_data_and_features() -> pd.DataFrame:
     print("[Churn Engine] Loading transaction data...")
     df = pd.read_csv(DATA_PATH)
     df = df.dropna(subset=["CustomerID"]).copy()
@@ -75,7 +77,7 @@ def load_data_and_features():
     print(f"[Churn Engine] Retained customers: {(data['churned_90d'] == 0).sum():,} ({(data['churned_90d'] == 0).mean()*100:.1f}%)")
     return data
 
-def run_churn_decision_pipeline():
+def run_churn_decision_pipeline() -> Tuple[pd.DataFrame, pd.DataFrame]:
     assumptions = load_assumptions()
     data = load_data_and_features()
 
@@ -122,10 +124,10 @@ def run_churn_decision_pipeline():
     probs_logit = clf.predict_proba(X_test_scaled)[:, 1]
 
     # Metrics evaluation
-    def brier_score(y_true, y_prob):
+    def brier_score(y_true: np.ndarray, y_prob: np.ndarray) -> float:
         return float(np.mean((y_true - y_prob) ** 2))
 
-    def log_loss(y_true, y_prob, eps=1e-12):
+    def log_loss(y_true: np.ndarray, y_prob: np.ndarray, eps: float = 1e-12) -> float:
         p = np.clip(y_prob, eps, 1.0 - eps)
         return float(-np.mean(y_true * np.log(p) + (1.0 - y_true) * np.log(1.0 - p)))
 

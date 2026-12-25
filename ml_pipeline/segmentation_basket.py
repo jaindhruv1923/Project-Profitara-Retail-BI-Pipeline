@@ -24,7 +24,7 @@ def load_and_prep_data(path=DATA_PATH):
     df["CustomerID"] = df["CustomerID"].astype(int).astype(str)
     df["InvoiceDate"] = pd.to_datetime(df["InvoiceDate"])
     # Filter positive transactions and exclude administrative items
-    admin_items = ["POST", "D", "M", "CRUK", "BANK CHARGES", "DOT"]
+    admin_items = {"POST", "D", "M", "CRUK", "BANK CHARGES", "DOT"}
     df = df[~df["StockCode"].isin(admin_items)]
     df = df[(df["Quantity"] > 0) & (df["UnitPrice"] > 0)].copy()
     df["TotalAmount"] = df["Quantity"] * df["UnitPrice"]
