@@ -154,6 +154,19 @@ st.markdown("""
 
 # Helper function to style all plotly charts for dark/light theme transparency
 def style_chart(fig, title=None, height=380):
+    """Apply consistent styling and layout properties to a Plotly figure.
+
+    Args:
+        fig (plotly.graph_objects.Figure): The Plotly figure to style.
+        title (str, optional): The chart title to display. Defaults to None.
+        height (int, optional): The height of the chart in pixels. Defaults to 380.
+
+    Returns:
+        plotly.graph_objects.Figure: The updated figure with applied styling.
+
+    Edge Cases:
+        If title is None, top margin is reduced and no title is added.
+    """
     layout_update = {
         "paper_bgcolor": "rgba(0,0,0,0)",
         "plot_bgcolor": "rgba(0,0,0,0)",
