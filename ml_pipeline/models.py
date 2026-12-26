@@ -15,12 +15,29 @@ from scipy.integrate import trapezoid
 from scipy.optimize import minimize
 
 class LinearRegressionModel:
+    """Ordinary Least Squares Linear Regression with optional L2 regularization."""
     def __init__(self, alpha=1e-4):
+        """
+        Initializes the Linear Regression model.
+
+        Args:
+            alpha (float): L2 regularization strength.
+        """
         self.alpha = alpha
         self.weights = None
         self.intercept = None
 
     def fit(self, X, y):
+        """
+        Fits the linear model to the training data.
+
+        Args:
+            X (array-like): Feature matrix of shape (n_samples, n_features).
+            y (array-like): Target values of shape (n_samples,).
+
+        Returns:
+            LinearRegressionModel: Fitted instance.
+        """
         X = np.asarray(X, dtype=np.float64)
         y = np.asarray(y, dtype=np.float64)
         n, d = X.shape
@@ -33,12 +50,29 @@ class LinearRegressionModel:
         return self
 
     def predict(self, X):
+        """
+        Generates predictions for given input features.
+
+        Args:
+            X (array-like): Feature matrix of shape (n_samples, n_features).
+
+        Returns:
+            np.ndarray: Predicted values of shape (n_samples,).
+        """
         X = np.asarray(X, dtype=np.float64)
         return self.intercept + X @ self.weights
 
 
 class LogisticRegressionModel:
+    """Logistic Regression using binary cross-entropy and L-BFGS optimization."""
     def __init__(self, C=1.0, max_iter=200):
+        """
+        Initializes the Logistic Regression model.
+
+        Args:
+            C (float): Inverse of regularization strength; must be positive.
+            max_iter (int): Maximum number of iterations for solver.
+        """
         self.C = C
         self.max_iter = max_iter
         self.weights = None
@@ -46,10 +80,21 @@ class LogisticRegressionModel:
 
     @staticmethod
     def _sigmoid(z):
+        """Computes the sigmoid function element-wise with numeric clipping."""
         z = np.clip(z, -30.0, 30.0)
         return 1.0 / (1.0 + np.exp(-z))
 
     def fit(self, X, y):
+        """
+        Fits the logistic model using L-BFGS optimization.
+
+        Args:
+            X (array-like): Feature matrix of shape (n_samples, n_features).
+            y (array-like): Binary target labels of shape (n_samples,).
+
+        Returns:
+            LogisticRegressionModel: Fitted instance.
+        """
         X = np.asarray(X, dtype=np.float64)
         y = np.asarray(y, dtype=np.float64)
         n, d = X.shape
@@ -80,16 +125,36 @@ class LogisticRegressionModel:
         return self
 
     def predict_proba(self, X):
+        """
+        Predicts class probabilities for input features.
+
+        Args:
+            X (array-like): Feature matrix of shape (n_samples, n_features).
+
+        Returns:
+            np.ndarray: Probabilities of shape (n_samples, 2).
+        """
         X = np.asarray(X, dtype=np.float64)
         logits = self.intercept + X @ self.weights
         p1 = self._sigmoid(logits)
         return np.column_stack([1.0 - p1, p1])
 
     def predict(self, X, threshold=0.5):
+        """
+        Predicts binary class labels based on a probability threshold.
+
+        Args:
+            X (array-like): Feature matrix of shape (n_samples, n_features).
+            threshold (float): Classification boundary threshold.
+
+        Returns:
+            np.ndarray: Predicted binary labels of shape (n_samples,).
+        """
         return (self.predict_proba(X)[:, 1] >= threshold).astype(int)
 
 
 class _TreeNode:
+    """Internal node structure for decision trees."""
     def __init__(self, feature=None, threshold=None, left=None, right=None, value=None):
         self.feature = feature
         self.threshold = threshold
@@ -99,11 +164,22 @@ class _TreeNode:
 
     @property
     def is_leaf(self):
+        """Checks if the node is a leaf node."""
         return self.value is not None
 
 
 class DecisionTreeRegressor:
+    """Decision Tree Regressor utilizing CART variance reduction."""
     def __init__(self, max_depth=5, min_samples_leaf=10, max_features=None, random_state=42):
+        """
+        Initializes the Decision Tree Regressor.
+
+        Args:
+            max_depth (int): Maximum depth of the tree.
+            min_samples_leaf (int): Minimum number of samples required to be at a leaf node.
+            max_features (int or float or None): Number of features to consider when looking for the best split.
+            random_state (int): Seed for random number generation.
+        """
         self.max_depth = max_depth
         self.min_samples_leaf = min_samples_leaf
         self.max_features = max_features
@@ -112,6 +188,16 @@ class DecisionTreeRegressor:
         self.rng = np.random.RandomState(random_state)
 
     def fit(self, X, y):
+        """
+        Builds the decision tree regressor from training data.
+
+        Args:
+            X (array-like): Feature matrix of shape (n_samples, n_features).
+            y (array-like): Target values of shape (n_samples,).
+
+        Returns:
+            DecisionTreeRegressor: Fitted instance.
+        """
         X = np.asarray(X, dtype=np.float64)
         y = np.asarray(y, dtype=np.float64)
         self.root = self._build_tree(X, y, depth=0)
@@ -173,12 +259,32 @@ class DecisionTreeRegressor:
         return self._predict_row(node.right, x)
 
     def predict(self, X):
+        """
+        Predicts regression values for given input features.
+
+        Args:
+            X (array-like): Feature matrix of shape (n_samples, n_features).
+
+        Returns:
+            np.ndarray: Predicted values of shape (n_samples,).
+        """
         X = np.asarray(X, dtype=np.float64)
         return np.array([self._predict_row(self.root, x) for x in X])
 
 
 class RandomForestRegressor:
+    """Random Forest Regressor implemented via bootstrap bagging and random subspaces."""
     def __init__(self, n_estimators=50, max_depth=5, min_samples_leaf=10, max_features="sqrt", random_state=42):
+        """
+        Initializes the Random Forest Regressor.
+
+        Args:
+            n_estimators (int): Number of trees in the forest.
+            max_depth (int): Maximum depth of each tree.
+            min_samples_leaf (int): Minimum number of samples required at a leaf node.
+            max_features (str or int or float): Feature subsampling strategy.
+            random_state (int): Seed for random number generation.
+        """
         self.n_estimators = n_estimators
         self.max_depth = max_depth
         self.min_samples_leaf = min_samples_leaf
@@ -188,6 +294,16 @@ class RandomForestRegressor:
         self.rng = np.random.RandomState(random_state)
 
     def fit(self, X, y):
+        """
+        Builds a forest of decision trees from the training set.
+
+        Args:
+            X (array-like): Feature matrix of shape (n_samples, n_features).
+            y (array-like): Target values of shape (n_samples,).
+
+        Returns:
+            RandomForestRegressor: Fitted instance.
+        """
         X = np.asarray(X, dtype=np.float64)
         y = np.asarray(y, dtype=np.float64)
         n, d = X.shape
@@ -208,13 +324,33 @@ class RandomForestRegressor:
         return self
 
     def predict(self, X):
+        """
+        Predicts regression values by averaging predictions across all trees.
+
+        Args:
+            X (array-like): Feature matrix of shape (n_samples, n_features).
+
+        Returns:
+            np.ndarray: Predicted values of shape (n_samples,).
+        """
         X = np.asarray(X, dtype=np.float64)
         all_preds = np.array([t.predict(X) for t in self.trees])
         return np.mean(all_preds, axis=0)
 
 
 class GradientBoostingRegressor:
+    """Gradient Boosting Regressor built via forward stage-wise residual fitting."""
     def __init__(self, n_estimators=60, learning_rate=0.08, max_depth=3, min_samples_leaf=15, random_state=42):
+        """
+        Initializes the Gradient Boosting Regressor.
+
+        Args:
+            n_estimators (int): Number of boosting stages.
+            learning_rate (int or float): Shrinkage factor for each tree's contribution.
+            max_depth (int): Maximum depth of individual regression trees.
+            min_samples_leaf (int): Minimum number of samples required at a leaf node.
+            random_state (int): Seed for random number generation.
+        """
         self.n_estimators = n_estimators
         self.learning_rate = learning_rate
         self.max_depth = max_depth
@@ -225,6 +361,16 @@ class GradientBoostingRegressor:
         self.rng = np.random.RandomState(random_state)
 
     def fit(self, X, y):
+        """
+        Fits the gradient boosting model iteratively on residuals.
+
+        Args:
+            X (array-like): Feature matrix of shape (n_samples, n_features).
+            y (array-like): Target values of shape (n_samples,).
+
+        Returns:
+            GradientBoostingRegressor: Fitted instance.
+        """
         X = np.asarray(X, dtype=np.float64)
         y = np.asarray(y, dtype=np.float64)
         self.base_pred = float(np.mean(y))
@@ -244,6 +390,15 @@ class GradientBoostingRegressor:
         return self
 
     def predict(self, X):
+        """
+        Predicts values using the additive ensemble of trees.
+
+        Args:
+            X (array-like): Feature matrix of shape (n_samples, n_features).
+
+        Returns:
+            np.ndarray: Predicted values of shape (n_samples,).
+        """
         X = np.asarray(X, dtype=np.float64)
         pred = np.full(X.shape[0], fill_value=self.base_pred)
         for tree in self.trees:
@@ -252,17 +407,21 @@ class GradientBoostingRegressor:
 
 
 def compute_r2(y_true, y_pred):
+    """Computes the Coefficient of Determination (R² score)."""
     ss_res = np.sum((y_true - y_pred) ** 2)
     ss_tot = np.sum((y_true - np.mean(y_true)) ** 2)
     return 1.0 - (ss_res / (ss_tot + 1e-12))
 
 def compute_mae(y_true, y_pred):
+    """Computes Mean Absolute Error (MAE)."""
     return float(np.mean(np.abs(y_true - y_pred)))
 
 def compute_rmse(y_true, y_pred):
+    """Computes Root Mean Squared Error (RMSE)."""
     return float(np.sqrt(np.mean((y_true - y_pred) ** 2)))
 
 def compute_roc_auc(y_true, y_proba):
+    """Computes Area Under the Receiver Operating Characteristic Curve (ROC-AUC)."""
     y_true = np.asarray(y_true, dtype=int)
     y_proba = np.asarray(y_proba, dtype=np.float64)
     # Sort by descending probability
@@ -278,6 +437,7 @@ def compute_roc_auc(y_true, y_proba):
     return float(np.abs(trapezoid(tpr, fpr)))
 
 def compute_bootstrap_ci(y_true, y_pred, metric_fn, n_boot=1000, alpha=0.05, seed=42):
+    """Computes confidence intervals for a given metric via bootstrap resampling."""
     rng = np.random.RandomState(seed)
     boot_scores = []
     n = len(y_true)
@@ -290,6 +450,7 @@ def compute_bootstrap_ci(y_true, y_pred, metric_fn, n_boot=1000, alpha=0.05, see
     return lower, upper
 
 def compute_permutation_importance(model, X, y, metric_fn, n_repeats=5, seed=42):
+    """Computes feature importances by evaluating metric degradation on permuted features."""
     rng = np.random.RandomState(seed)
     X = np.asarray(X, dtype=np.float64)
     baseline_score = metric_fn(y, model.predict(X))
