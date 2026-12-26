@@ -132,6 +132,15 @@ PAIRS: List[Tuple[str, str, str, str]] = [
 ]
 
 def generate() -> None:
+    """Validates reference QA SQL statements against DuckDB and exports them to CSV and JSON fixtures.
+
+    Iterates through the predefined global PAIRS list, executes each SQL statement against
+    the Profitara DuckDB database, and asserts that results are non-empty. Serializes valid
+    pairs into a review CSV and a query fixture JSON dictionary.
+
+    Raises:
+        Exception: If any SQL statement execution fails or returns zero rows.
+    """
     records: List[Dict[str, Any]] = []
     fixtures: Dict[str, str] = {}
 
