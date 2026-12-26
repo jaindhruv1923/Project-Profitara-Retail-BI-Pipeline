@@ -438,9 +438,13 @@ def compute_roc_auc(y_true, y_proba):
 
 def compute_bootstrap_ci(y_true, y_pred, metric_fn, n_boot=1000, alpha=0.05, seed=42):
     """Computes confidence intervals for a given metric via bootstrap resampling."""
+    y_true = np.asarray(y_true)
+    y_pred = np.asarray(y_pred)
+    n = len(y_true)
+    if n == 0:
+        return 0.0, 0.0
     rng = np.random.RandomState(seed)
     boot_scores = []
-    n = len(y_true)
     for _ in range(n_boot):
         idx = rng.randint(0, n, size=n)
         score = metric_fn(y_true[idx], y_pred[idx])
