@@ -12,8 +12,10 @@ from scripts.daily_retail_bi_audit import benchmark_analytics, run_audit
 
 
 class TestDailyRetailBIAudit(unittest.TestCase):
+    """Unit test suite for the daily retail BI audit script."""
 
     def test_benchmark_analytics(self):
+        """Verify that benchmark analytics return expected baseline metrics."""
         metrics = benchmark_analytics()
         self.assertEqual(metrics["transactions_analyzed"], 10000)
         self.assertIsInstance(metrics["aggregate_gmv_inr"], float)
@@ -25,6 +27,7 @@ class TestDailyRetailBIAudit(unittest.TestCase):
     @patch("scripts.daily_retail_bi_audit.LEDGER_FILE")
     @patch("builtins.print")
     def test_run_audit_new_files(self, mock_print, mock_ledger_file, mock_audit_md):
+        """Test audit execution when ledger and audit markdown files do not exist."""
         mock_ledger_file.exists.return_value = False
         mock_audit_md.exists.return_value = False
         mock_audit_md.read_text.return_value = ""
@@ -42,6 +45,7 @@ class TestDailyRetailBIAudit(unittest.TestCase):
     @patch("scripts.daily_retail_bi_audit.LEDGER_FILE")
     @patch("builtins.print")
     def test_run_audit_existing_ledger(self, mock_print, mock_ledger_file, mock_audit_md):
+        """Test audit execution when an existing ledger file is present."""
         mock_ledger_file.exists.return_value = True
         mock_ledger_file.read_text.return_value = json.dumps([
             {"timestamp": "2025-01-01T00:00:00Z", "clv_r2": None}
@@ -60,6 +64,7 @@ class TestDailyRetailBIAudit(unittest.TestCase):
     @patch("scripts.daily_retail_bi_audit.LEDGER_FILE")
     @patch("builtins.print")
     def test_run_audit_corrupted_ledger(self, mock_print, mock_ledger_file, mock_audit_md):
+        """Test audit execution and recovery when the ledger file contains invalid JSON."""
         mock_ledger_file.exists.return_value = True
         mock_ledger_file.read_text.return_value = "INVALID_JSON_CONTENT"
         mock_audit_md.exists.return_value = False
