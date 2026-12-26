@@ -25,9 +25,9 @@ def run_step(step_name: str, command: Sequence[str]) -> None:
     print(f"   Command: {shlex.join(command_args)}")
     print("=" * 80)
 
-    start = time.time()
+    start = time.perf_counter()
     result = subprocess.run(command_args, check=False)
-    duration = time.time() - start
+    duration = time.perf_counter() - start
 
     if result.returncode != 0:
         print(f"\n[FAILED]: {step_name} exited with code {result.returncode}")
@@ -46,30 +46,20 @@ def main():
 
     python = sys.executable
 
-    # 1. Dataset Ingestion (Real UCI Retail)
-    run_step("1. Ingest Real Public Retail Dataset", [python, "scripts/download_real_data.py"])
+    steps = [
+        ("1. Ingest Real Public Retail Dataset", [python, "scripts/download_real_data.py"]),
+        ("2. Time-Split CLV Modeling & Baselines", [python, "ml_pipeline/clv_engine.py"]),
+        ("3. Churn Modeling & Expected Value Policy", [python, "ml_pipeline/churn_decision_engine.py"]),
+        ("4. RFM K-Means Segmentation & Apriori", [python, "ml_pipeline/segmentation_basket.py"]),
+        ("5. Rolling-Origin Forecasting Backtest", [python, "ml_pipeline/forecasting_engine.py"]),
+        ("6. DuckDB Analytics Tables Init", [python, "sql/init_duckdb.py"]),
+        ("7. Export Power BI Clean CSVs", [python, "scripts/export_powerbi_data.py"]),
+        ("8. Generate Agent QA Pairs", [python, "scripts/generate_qa_pairs.py"]),
+        ("9. Execute Pytest Quality Suite", [python, "-m", "pytest", "tests/", "-v"]),
+    ]
 
-    # 2. Time-Split Customer Lifetime Value Modeling
-    run_step("2. Time-Split CLV Modeling & Baselines", [python, "ml_pipeline/clv_engine.py"])
-
-    # 3. Churn Decision Engine & Win-Back Optimization
-    run_step("3. Churn Modeling & Expected Value Policy", [python, "ml_pipeline/churn_decision_engine.py"])
-
-    # 4. Customer Segmentation & Market Basket Analysis
-    run_step("4. RFM K-Means Segmentation & Apriori", [python, "ml_pipeline/segmentation_basket.py"])
-
-    # 5. Time-Series Forecasting Rolling-Origin Backtest
-    run_step("5. Rolling-Origin Forecasting Backtest", [python, "ml_pipeline/forecasting_engine.py"])
-
-    # 6. Database Layer & Power BI Clean CSV Export
-    run_step("6. DuckDB Analytics Tables Init", [python, "sql/init_duckdb.py"])
-    run_step("7. Export Power BI Clean CSVs", [python, "scripts/export_powerbi_data.py"])
-
-    # 7. QA Pairs Generation for Retail Analyst Agent
-    run_step("8. Generate Agent QA Pairs", [python, "scripts/generate_qa_pairs.py"])
-
-    # 8. Test Suite Verification
-    run_step("9. Execute Pytest Quality Suite", [python, "-m", "pytest", "tests/", "-v"])
+    for step_name, command in steps:
+        run_step(step_name, command)
 
     print("""
     ========================================================
