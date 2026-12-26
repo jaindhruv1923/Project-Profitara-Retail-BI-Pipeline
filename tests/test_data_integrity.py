@@ -15,10 +15,13 @@ if not os.path.exists(INDIA_CSV):
 
 def test_sql_vs_pandas_reconciliation():
     """Verify exact financial and volume reconciliation between pandas CSV and DuckDB table."""
+    if not os.path.exists(DB_PATH) or not os.path.exists(INDIA_CSV):
+        pytest.skip(f"Required test artifacts missing: DB={DB_PATH}, CSV={INDIA_CSV}")
+
     df_pd = pd.read_csv(INDIA_CSV)
     
     with duckdb.connect(DB_PATH, read_only=True) as con:
-        res = con.execute("""
+        res_df = con.execute("""
             SELECT 
                 COUNT(*) AS row_count,
                 COUNT(DISTINCT order_id) AS total_orders,
@@ -26,7 +29,10 @@ def test_sql_vs_pandas_reconciliation():
                 ROUND(SUM(sales), 2) AS total_sales,
                 ROUND(SUM(profit), 2) AS total_profit
             FROM india_orders
-        """).fetchdf().iloc[0]
+        """).fetchdf()
+
+    assert not res_df.empty, "Reconciliation query returned no data."
+    res = res_df.iloc[0]
 
     # Reconcile row counts
     assert len(df_pd) == res["row_count"] == 10000, "Row count mismatch between pandas and DuckDB"
@@ -41,12 +47,19 @@ def test_sql_vs_pandas_reconciliation():
 
 def test_unique_customer_identifiers_in_segments():
     """Ensure no duplicate customer IDs in segmentation tables."""
+    if not os.path.exists(DB_PATH):
+        pytest.skip(f"DuckDB database missing at {DB_PATH}")
+
     with duckdb.connect(DB_PATH, read_only=True) as con:
         seg_counts = con.execute("SELECT customerid, COUNT(*) AS cnt FROM customer_segments GROUP BY customerid HAVING cnt > 1").fetchall()
     assert len(seg_counts) == 0, f"Found duplicate customer IDs in segmentation table: {seg_counts[:5]}"
 
 def test_positive_financial_values():
     """Ensure sales amounts in fact tables are strictly positive."""
+    if not os.path.exists(DB_PATH):
+        pytest.skip(f"DuckDB database missing at {DB_PATH}")
+
     with duckdb.connect(DB_PATH, read_only=True) as con:
-        neg_sales = con.execute("SELECT COUNT(*) FROM india_orders WHERE sales <= 0").fetchone()[0]
+        res = con.execute("SELECT COUNT(*) FROM india_orders WHERE sales <= 0").fetchone()
+        neg_sales = res[0] if res is not None else 0
     assert neg_sales == 0, f"Found {neg_sales} non-positive sales rows in india_orders"
