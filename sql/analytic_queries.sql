@@ -167,6 +167,15 @@ WITH monthly_sales AS (
         COUNT(DISTINCT order_id) AS order_count
     FROM india_orders
     GROUP BY DATE_TRUNC('month', order_date)
+),
+lagged_monthly_sales AS (
+    SELECT 
+        order_month,
+        monthly_revenue,
+        monthly_profit,
+        order_count,
+        LAG(monthly_revenue, 1) OVER (ORDER BY order_month) AS prev_month_revenue
+    FROM monthly_sales
 )
 SELECT 
     STRFTIME(order_month, '%Y-%m') AS month,
@@ -174,12 +183,12 @@ SELECT
     monthly_profit,
     ROUND(monthly_profit / NULLIF(monthly_revenue, 0) * 100, 2) AS margin_pct,
     order_count,
-    LAG(monthly_revenue, 1) OVER (ORDER BY order_month) AS prev_month_revenue,
+    prev_month_revenue,
     ROUND(
-        (monthly_revenue - LAG(monthly_revenue, 1) OVER (ORDER BY order_month)) 
-        * 100.0 / NULLIF(LAG(monthly_revenue, 1) OVER (ORDER BY order_month), 0), 2
+        (monthly_revenue - prev_month_revenue) 
+        * 100.0 / NULLIF(prev_month_revenue, 0), 2
     ) AS mom_growth_pct
-FROM monthly_sales
+FROM lagged_monthly_sales
 ORDER BY month;
 
 

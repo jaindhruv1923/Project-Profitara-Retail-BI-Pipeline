@@ -18,6 +18,17 @@ os.makedirs(os.path.join(OUTPUT_DIR, "figures"), exist_ok=True)
 SEED = 42
 
 def load_and_prep_data(path=DATA_PATH):
+    """Loads and prepares retail transaction data from a CSV file.
+
+    Args:
+        path (str): File path to the raw CSV dataset.
+
+    Returns:
+        pd.DataFrame: Cleaned and filtered DataFrame containing positive transactions.
+
+    Edge Cases:
+        Drops rows with missing CustomerID or Description and excludes administrative items.
+    """
     print(f"[Segmentation] Loading data from {path}...")
     df = pd.read_csv(path)
     df = df.dropna(subset=["CustomerID", "Description"]).copy()
@@ -31,6 +42,17 @@ def load_and_prep_data(path=DATA_PATH):
     return df
 
 def build_rfm_table(df):
+    """Constructs an RFM (Recency, Frequency, Monetary, Tenure) table from transaction data.
+
+    Args:
+        df (pd.DataFrame): Cleaned transaction DataFrame.
+
+    Returns:
+        pd.DataFrame: Aggregated RFM metrics per CustomerID.
+
+    Edge Cases:
+        Calculates recency and tenure relative to the maximum invoice date plus one day.
+    """
     snapshot_date = df["InvoiceDate"].max() + pd.Timedelta(days=1)
     rfm = df.groupby("CustomerID").agg(
         recency=("InvoiceDate", lambda x: (snapshot_date - x.max()).days),
@@ -41,6 +63,20 @@ def build_rfm_table(df):
     return rfm
 
 def compute_silhouette_sample(X, labels, sample_size=1500, seed=SEED):
+    """Estimates the silhouette score using a sampled subset of data points.
+
+    Args:
+        X (np.ndarray): Scaled feature matrix.
+        labels (np.ndarray): Cluster assignments for each sample.
+        sample_size (int): Maximum number of samples to use for estimation.
+        seed (int): Random seed for reproducibility.
+
+    Returns:
+        float: Mean silhouette score, or 0.0 if fewer than 2 unique clusters exist.
+
+    Edge Cases:
+        Returns 0.0 if the number of unique cluster labels is less than 2.
+    """
     # Pure numpy/scipy silhouette score estimation
     rng = np.random.RandomState(seed)
     n = len(X)
@@ -80,6 +116,20 @@ def compute_silhouette_sample(X, labels, sample_size=1500, seed=SEED):
     return float(np.mean(sil_values))
 
 def evaluate_kmeans(rfm):
+    """Evaluates K-Means clustering across multiple k values and fits the optimal model.
+
+    Args:
+        rfm (pd.DataFrame): DataFrame containing RFM metrics.
+
+    Returns:
+        tuple: A tuple containing:
+            - k_df (pd.DataFrame): Evaluation metrics for each evaluated k.
+            - profile (pd.DataFrame): Segment profile summaries.
+            - rfm (pd.DataFrame): Customer-level RFM data with assigned cluster labels.
+
+    Edge Cases:
+        Handles random seed variations and logs evaluation metrics to CSV.
+    """
     print("[Segmentation] Evaluating K-Means for k in range 2 to 7...")
     # Standardize log-transformed RFM features for robust geometric clustering
     X_log = np.log1p(rfm[["recency", "frequency", "monetary"]].values)
@@ -212,6 +262,17 @@ def evaluate_kmeans(rfm):
     return k_df, profile, rfm
 
 def run_market_basket_analysis(df):
+    """Runs Apriori market basket analysis on frequent retail transactions.
+
+    Args:
+        df (pd.DataFrame): Cleaned transaction DataFrame.
+
+    Returns:
+        pd.DataFrame: Surviving association rules sorted by lift.
+
+    Edge Cases:
+        Filters to frequently purchased items to prevent sparse memory allocation.
+    """
     print("\n[Market Basket] Running Apriori Market Basket Analysis on Real Retail Transactions...")
     
     # Filter to top products to avoid sparse memory explosion (keep products bought >= 200 times)
@@ -264,6 +325,11 @@ def run_market_basket_analysis(df):
     return surviving
 
 def run_segmentation_basket_pipeline():
+    """Executes the complete customer segmentation and market basket analysis pipeline.
+
+    Returns:
+        tuple: A tuple containing the segment profile DataFrame and surviving association rules DataFrame.
+    """
     df = load_and_prep_data()
     rfm = build_rfm_table(df)
     k_df, profile, rfm_seg = evaluate_kmeans(rfm)

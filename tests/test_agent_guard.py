@@ -8,21 +8,51 @@ sys.path.insert(0, PROJECT_ROOT)
 from agent.analyst_agent import validate_and_clamp_sql, SecurityException
 
 def test_safe_select_query_allowed() -> None:
-    """Verify that standard SELECT queries pass validation."""
+    """Verify that standard SELECT queries pass validation.
+
+    Args:
+        None
+
+    Returns:
+        None
+
+    Raises:
+        AssertionError: If validation fails or limit is missing.
+    """
     query = "SELECT category, SUM(sales) FROM india_orders GROUP BY category"
     clamped = validate_and_clamp_sql(query)
     assert clamped.startswith("SELECT")
     assert "LIMIT 100" in clamped
 
 def test_safe_with_query_allowed() -> None:
-    """Verify that CTE (WITH) queries pass validation."""
+    """Verify that CTE (WITH) queries pass validation.
+
+    Args:
+        None
+
+    Returns:
+        None
+
+    Raises:
+        AssertionError: If validation fails or limit is missing.
+    """
     query = "WITH high_orders AS (SELECT * FROM india_orders WHERE sales > 1000) SELECT COUNT(*) FROM high_orders"
     clamped = validate_and_clamp_sql(query)
     assert clamped.startswith("WITH")
     assert "LIMIT 100" in clamped
 
 def test_destructive_keywords_rejected() -> None:
-    """Verify that destructive SQL keywords raise SecurityException."""
+    """Verify that destructive SQL keywords raise SecurityException.
+
+    Args:
+        None
+
+    Returns:
+        None
+
+    Raises:
+        AssertionError: If a destructive query fails to raise SecurityException.
+    """
     destructive_queries = [
         "DROP TABLE india_orders",
         "DELETE FROM india_orders WHERE sales < 10",
@@ -37,7 +67,17 @@ def test_destructive_keywords_rejected() -> None:
             validate_and_clamp_sql(q)
 
 def test_limit_clamping() -> None:
-    """Verify that excessively large row limits are clamped to 100."""
+    """Verify that excessively large row limits are clamped to 100.
+
+    Args:
+        None
+
+    Returns:
+        None
+
+    Raises:
+        AssertionError: If limit clamping behaves unexpectedly.
+    """
     query_with_large_limit = "SELECT * FROM india_orders LIMIT 5000"
     clamped = validate_and_clamp_sql(query_with_large_limit)
     assert "LIMIT 100" in clamped
@@ -49,14 +89,34 @@ def test_limit_clamping() -> None:
 
 
 def test_none_or_empty_query_rejected() -> None:
-    """Verify None, empty, and whitespace-only queries raise SecurityException."""
+    """Verify None, empty, and whitespace-only queries raise SecurityException.
+
+    Args:
+        None
+
+    Returns:
+        None
+
+    Raises:
+        AssertionError: If invalid queries fail to raise SecurityException.
+    """
     for bad_input in (None, "", "   "):
         with pytest.raises(SecurityException):
             validate_and_clamp_sql(bad_input)
 
 
 def test_suggest_chart_type_handles_numeric_frames() -> None:
-    """Verify chart suggestion works without NameError on common result shapes."""
+    """Verify chart suggestion works without NameError on common result shapes.
+
+    Args:
+        None
+
+    Returns:
+        None
+
+    Raises:
+        AssertionError: If chart suggestion returns unexpected types.
+    """
     import pandas as pd
     from agent.analyst_agent import suggest_chart_type
 
