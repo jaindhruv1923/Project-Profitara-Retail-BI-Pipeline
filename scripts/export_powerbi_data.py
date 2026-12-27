@@ -30,11 +30,11 @@ def export_powerbi_tables():
         """
         }
 
-        for fname, query in tables.items():
-            out_p = os.path.join(EXPORT_DIR, fname)
+        for filename, query in tables.items():
+            output_path = os.path.join(EXPORT_DIR, filename)
             df = con.execute(query).fetchdf()
-            df.to_csv(out_p, index=False)
-            print(f"  Exported {fname}: {len(df):,} rows -> {out_p}")
+            df.to_csv(output_path, index=False)
+            print(f"  Exported {filename}: {len(df):,} rows -> {output_path}")
     finally:
         con.close()
     print("[Power BI Export] Clean CSV exports ready for Power BI refresh.")
