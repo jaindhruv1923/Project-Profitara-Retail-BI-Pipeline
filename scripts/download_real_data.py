@@ -24,9 +24,28 @@ COLUMN_ALIASES = {
 }
 
 def _normalize_schema(df):
+    """Normalizes DataFrame columns using predefined aliases.
+
+    Args:
+        df (pd.DataFrame): The input dataframe to normalize.
+
+    Returns:
+        pd.DataFrame: The dataframe with renamed columns matching standard schema.
+    """
     return df.rename(columns=COLUMN_ALIASES)
 
 def download_and_extract():
+    """Downloads and extracts the real online retail dataset from fallback URLs.
+
+    Checks if the dataset already exists. If not, iterates through a list of public
+    URLs to download, extract, normalize, and save the dataset as a CSV file.
+
+    Returns:
+        str: The absolute file path to the prepared CSV dataset.
+
+    Raises:
+        SystemExit: If all download sources fail and the dataset does not exist locally.
+    """
     if os.path.exists(CSV_OUTPUT_PATH) and os.path.getsize(CSV_OUTPUT_PATH) > 1000000:
         csv_size = os.path.getsize(CSV_OUTPUT_PATH)
         print(f"Dataset already exists at: {CSV_OUTPUT_PATH} ({csv_size:,} bytes)")
