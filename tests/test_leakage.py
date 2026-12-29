@@ -25,7 +25,7 @@ def test_observation_window_temporal_integrity():
         AssertionError: If temporal integrity constraints are violated.
     """
     df = load_and_clean_data()
-    assert not df.empty, "Loaded dataframe should not be empty"
+    assert df is not None and not df.empty, "Loaded dataframe should not be empty"
     obs_df = df[df["InvoiceDate"] < CUTOFF_DATE]
     pred_df = df[df["InvoiceDate"] >= CUTOFF_DATE]
 
@@ -52,7 +52,9 @@ def test_feature_target_isolation():
         AssertionError: If feature values do not match expected sums.
     """
     df = load_and_clean_data()
+    assert df is not None and not df.empty, "Loaded dataframe should not be empty"
     dataset, obs_df, pred_df = build_time_split_features(df)
+    assert dataset is not None and not dataset.empty, "Dataset should not be empty"
 
     # Check that monetary_obs is strictly from obs_df
     customer_sample = dataset.sample(min(50, len(dataset)), random_state=42)
@@ -80,7 +82,9 @@ def test_no_mathematical_identity_leakage():
         AssertionError: If the correlation coefficient is suspiciously high.
     """
     df = load_and_clean_data()
+    assert df is not None and not df.empty, "Loaded dataframe should not be empty"
     dataset, _, _ = build_time_split_features(df)
+    assert dataset is not None and not dataset.empty, "Dataset should not be empty"
 
     # In leaked model: target = frequency * avg_order_value
     # Here: target_spend_90d is future spend, monetary_obs is past spend
