@@ -14,7 +14,17 @@ if not os.path.exists(INDIA_CSV):
     INDIA_CSV = os.path.join(PROJECT_ROOT, "01_Dataset", "Profitara_India_Dataset.csv")
 
 def test_sql_vs_pandas_reconciliation():
-    """Verify exact financial and volume reconciliation between pandas CSV and DuckDB table."""
+    """Verify exact financial and volume reconciliation between pandas CSV and DuckDB table.
+
+    Args:
+        None
+
+    Returns:
+        None
+
+    Raises:
+        AssertionError: If any financial totals, row counts, order counts, or customer counts differ.
+    """
     if not os.path.exists(DB_PATH) or not os.path.exists(INDIA_CSV):
         pytest.skip(f"Required test artifacts missing: DB={DB_PATH}, CSV={INDIA_CSV}")
 
@@ -46,7 +56,17 @@ def test_sql_vs_pandas_reconciliation():
     assert np.isclose(df_pd["Profit"].sum(), res["total_profit"], atol=1e-2), "Profit sum mismatch"
 
 def test_unique_customer_identifiers_in_segments():
-    """Ensure no duplicate customer IDs in segmentation tables."""
+    """Ensure no duplicate customer IDs in segmentation tables.
+
+    Args:
+        None
+
+    Returns:
+        None
+
+    Raises:
+        AssertionError: If any duplicate customer IDs exist in the customer_segments table.
+    """
     if not os.path.exists(DB_PATH):
         pytest.skip(f"DuckDB database missing at {DB_PATH}")
 
@@ -55,7 +75,17 @@ def test_unique_customer_identifiers_in_segments():
     assert len(seg_counts) == 0, f"Found duplicate customer IDs in segmentation table: {seg_counts[:5]}"
 
 def test_positive_financial_values():
-    """Ensure sales amounts in fact tables are strictly positive."""
+    """Ensure sales amounts in fact tables are strictly positive.
+
+    Args:
+        None
+
+    Returns:
+        None
+
+    Raises:
+        AssertionError: If any non-positive sales rows are found in the india_orders table.
+    """
     if not os.path.exists(DB_PATH):
         pytest.skip(f"DuckDB database missing at {DB_PATH}")
 
