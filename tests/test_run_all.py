@@ -41,6 +41,21 @@ class TestRunAll(unittest.TestCase):
         main()
         self.assertEqual(mock_run_step.call_count, 9)
 
+    @patch("subprocess.run")
+    @patch("builtins.print")
+    def test_run_step_output_logging(self, mock_print, mock_run):
+        mock_run.return_value.returncode = 0
+        run_step("Logged Step", [sys.executable, "--version"])
+        mock_print.assert_any_call(">> STEP: Logged Step")
+
+    @patch("sys.executable", "python_custom")
+    @patch("run_all.run_step")
+    def test_main_steps_python_executable(self, mock_run_step):
+        main()
+        called_steps = mock_run_step.call_args_list
+        first_step_command = called_steps[0][0][1]
+        self.assertEqual(first_step_command[0], "python_custom")
+
 
 if __name__ == "__main__":
     unittest.main()
