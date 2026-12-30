@@ -7,6 +7,20 @@ EXPORT_DIR = os.path.join("Power_BI", "clean_csv_export")
 os.makedirs(EXPORT_DIR, exist_ok=True)
 
 def export_powerbi_tables():
+    """Exports core analytics and dimension tables from the DuckDB database to CSV format.
+
+    Connects to the Profitara DuckDB database in read-only mode, executes predefined
+    queries for orders, customer segments, CLV predictions, winback targets, association
+    rules, and monthly KPIs, and serializes the results into CSV files inside the Power BI
+    export directory.
+
+    Returns:
+        None
+
+    Raises:
+        duckdb.Error: If connection to the database or query execution fails.
+        OSError: If output files cannot be written to the export directory.
+    """
     print(f"[Power BI Export] Connecting to {DB_PATH}...")
     con = duckdb.connect(DB_PATH, read_only=True)
     try:
