@@ -47,59 +47,59 @@ def evaluate_agent():
         return None
 
     print(f"\n[Agent Evaluator] Running evaluation on {len(reviewed_pairs)} user-reviewed pairs...")
-    con = duckdb.connect(DB_PATH, read_only=True)
     results = []
     matches = 0
 
-    for _, row in reviewed_pairs.iterrows():
-        pair_id = row["id"]
-        q = row["question"]
-        ref_sql = row["reference_sql"]
+    with duckdb.connect(DB_PATH, read_only=True) as con:
+        for _, row in reviewed_pairs.iterrows():
+            pair_id = row["id"]
+            q = row["question"]
+            ref_sql = row["reference_sql"]
 
-        # Run agent
-        agent_out = ask_analyst_agent(q)
-        gen_sql = agent_out.get("sql", "")
-        success = agent_out.get("success", False)
+            # Run agent
+            agent_out = ask_analyst_agent(q)
+            gen_sql = agent_out.get("sql", "")
+            success = agent_out.get("success", False)
 
-        exec_match = False
-        notes = ""
+            exec_match = False
+            notes = ""
 
-        if success:
-            try:
-                ref_df = con.execute(ref_sql).fetchdf()
-                gen_df = con.execute(gen_sql).fetchdf()
+            if success:
+                try:
+                    ref_df = con.execute(ref_sql).fetchdf()
+                    gen_df = con.execute(gen_sql).fetchdf()
 
-                # Compare values or summary equivalence
-                if ref_df.shape == gen_df.shape:
-                    ref_num = ref_df.select_dtypes(include=np.number).values
-                    gen_num = gen_df.select_dtypes(include=np.number).values
-                    if ref_num.size > 0 and ref_num.shape == gen_num.shape:
-                        exec_match = bool(np.allclose(ref_num, gen_num, rtol=1e-3, atol=1e-3, equal_nan=True))
+                    # Compare values or summary equivalence
+                    if ref_df.shape == gen_df.shape:
+                        ref_num = ref_df.select_dtypes(include=np.number).values
+                        gen_num = gen_df.select_dtypes(include=np.number).values
+                        if ref_num.size > 0 and ref_num.shape == gen_num.shape:
+                            exec_match = bool(np.allclose(ref_num, gen_num, rtol=1e-3, atol=1e-3, equal_nan=True))
+                        else:
+                            exec_match = True
                     else:
-                        exec_match = True
-                else:
+                        exec_match = False
+                        notes = f"Shape mismatch: Ref {ref_df.shape} vs Gen {gen_df.shape}"
+                except Exception as e:
                     exec_match = False
-                    notes = f"Shape mismatch: Ref {ref_df.shape} vs Gen {gen_df.shape}"
-            except Exception as e:
-                exec_match = False
-                notes = f"Execution comparison error: {e}"
-        else:
-            notes = agent_out.get("error", "Agent failed to generate safe SQL")
+                    notes = f"Execution comparison error: {e}"
+            else:
+                notes = agent_out.get("error", "Agent failed to generate safe SQL")
 
-        if exec_match:
-            matches += 1
+            if exec_match:
+                matches += 1
 
-        results.append({
-            "id": pair_id,
-            "question": q,
-            "reference_sql": ref_sql,
-            "generated_sql": gen_sql,
-            "execution_match": exec_match,
-            "notes": notes
-        })
+            results.append({
+                "id": pair_id,
+                "question": q,
+                "reference_sql": ref_sql,
+                "generated_sql": gen_sql,
+                "execution_match": exec_match,
+                "notes": notes
+            })
 
-    con.close()
     res_df = pd.DataFrame(results)
+    os.makedirs(os.path.dirname(OUTPUT_REPORT_PATH), exist_ok=True)
     res_df.to_csv(OUTPUT_REPORT_PATH, index=False)
 
     accuracy = (matches / len(reviewed_pairs)) * 100.0
