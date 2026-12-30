@@ -164,6 +164,8 @@ def style_chart(fig, title=None, height=380):
     Returns:
         plotly.graph_objects.Figure: The updated Plotly figure with applied styles.
     """
+    if fig is None:
+        return None
     layout_update = {
         "paper_bgcolor": "rgba(0,0,0,0)",
         "plot_bgcolor": "rgba(0,0,0,0)",
