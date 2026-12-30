@@ -13,13 +13,13 @@ class TestRunAll(unittest.TestCase):
 
     @patch("subprocess.run")
     def test_run_step_success(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=0)
+        mock_run.return_value.returncode = 0
         run_step("Test Step", [sys.executable, "--version"])
         mock_run.assert_called_once_with([sys.executable, "--version"], check=False)
 
     @patch("subprocess.run")
     def test_run_step_failure(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=42)
+        mock_run.return_value.returncode = 42
         with self.assertRaises(SystemExit) as cm:
             run_step("Failed Step", [sys.executable, "script.py"])
         self.assertEqual(cm.exception.code, 42)
@@ -40,6 +40,21 @@ class TestRunAll(unittest.TestCase):
     def test_main_executes_all_steps(self, mock_run_step):
         main()
         self.assertEqual(mock_run_step.call_count, 9)
+
+    @patch("subprocess.run")
+    @patch("builtins.print")
+    def test_run_step_output_logging(self, mock_print, mock_run):
+        mock_run.return_value.returncode = 0
+        run_step("Logged Step", [sys.executable, "--version"])
+        mock_print.assert_any_call(">> STEP: Logged Step")
+
+    @patch("sys.executable", "python_custom")
+    @patch("run_all.run_step")
+    def test_main_steps_python_executable(self, mock_run_step):
+        main()
+        called_steps = mock_run_step.call_args_list
+        first_step_command = called_steps[0][0][1]
+        self.assertEqual(first_step_command[0], "python_custom")
 
 
 if __name__ == "__main__":

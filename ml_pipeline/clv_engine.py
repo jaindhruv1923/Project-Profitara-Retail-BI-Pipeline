@@ -29,6 +29,18 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 os.makedirs(os.path.join(OUTPUT_DIR, "figures"), exist_ok=True)
 
 def load_and_clean_data(path=DATA_PATH):
+    """Load and clean retail transaction data from a CSV file.
+
+    Args:
+        path (str): File system path to the CSV dataset.
+
+    Returns:
+        pd.DataFrame: Cleaned pandas DataFrame containing only positive transactions
+        and validated CustomerIDs.
+
+    Raises:
+        FileNotFoundError: If the specified file path does not exist.
+    """
     if not os.path.isfile(path):
         raise FileNotFoundError(f"Dataset file does not exist or is invalid: {path}")
     print(f"[CLV Engine] Loading real retail dataset: {path}")
@@ -42,6 +54,18 @@ def load_and_clean_data(path=DATA_PATH):
     return df
 
 def build_time_split_features(df, cutoff=CUTOFF_DATE):
+    """Split transaction data into observation and prediction windows to build features.
+
+    Args:
+        df (pd.DataFrame): Cleaned transaction DataFrame.
+        cutoff (pd.Timestamp): Timestamp separating observation and prediction windows.
+
+    Returns:
+        tuple: A 3-element tuple containing:
+            - dataset (pd.DataFrame): Customer-level aggregated feature matrix with target spend.
+            - obs_df (pd.DataFrame): Transactions strictly within the observation window.
+            - pred_df (pd.DataFrame): Transactions strictly within the prediction window.
+    """
     print(f"[CLV Engine] Splitting at cutoff: {cutoff}")
     obs_df = df[df["InvoiceDate"] < cutoff].copy()
     pred_df = df[df["InvoiceDate"] >= cutoff].copy()
@@ -74,6 +98,11 @@ def build_time_split_features(df, cutoff=CUTOFF_DATE):
     return dataset, obs_df, pred_df
 
 def run_clv_pipeline():
+    """Execute the end-to-end Customer Lifetime Value modeling and evaluation pipeline.
+
+    Returns:
+        pd.DataFrame: DataFrame containing benchmark performance metrics for all evaluated models.
+    """
     df = load_and_clean_data()
     dataset, obs_df, pred_df = build_time_split_features(df)
 

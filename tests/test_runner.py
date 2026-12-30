@@ -14,17 +14,17 @@ def test_run_step_executes_argument_list_without_shell(monkeypatch):
     Edge Cases:
         - Commands with spaces are correctly preserved inside the argument list.
     """
-    calls = []
+    captured_calls = []
 
     def fake_run(command, **kwargs):
-        calls.append((command, kwargs))
+        captured_calls.append((command, kwargs))
         return SimpleNamespace(returncode=0)
 
     monkeypatch.setattr(run_all.subprocess, "run", fake_run)
 
     run_all.run_step("unit test", ["/usr/bin/python", "script with spaces.py"])
 
-    assert calls == [
+    assert captured_calls == [
         (["/usr/bin/python", "script with spaces.py"], {"check": False})
     ]
 

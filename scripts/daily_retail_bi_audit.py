@@ -53,8 +53,9 @@ def benchmark_analytics():
 
 
 def run_audit():
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    now = datetime.now(timezone.utc)
+    ts = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    date_str = now.strftime("%Y-%m-%d")
 
     bench = benchmark_analytics()
 
@@ -86,11 +87,11 @@ A daily check that the published result files in `reports/` are present and read
 | Timestamp (UTC) | Date | Transactions | Best CLV R2 | Churn AUC | Read time | Status | Digest |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 """
-    if not AUDIT_MD.exists() or len(AUDIT_MD.read_text(encoding="utf-8")) < 50:
-        AUDIT_MD.write_text(md_header, encoding="utf-8")
+    current_content = AUDIT_MD.read_text(encoding="utf-8") if AUDIT_MD.exists() else ""
+    if len(current_content) < 50:
+        current_content = md_header
 
     md_row = f"| `{ts}` | {date_str} | {bench['transactions_analyzed']} | {bench['clv_r2_metric']} | {bench['churn_auc_metric']} | {bench['query_latency_ms']} ms | PASS | `{entry_hash}` |\n"
-    current_content = AUDIT_MD.read_text(encoding="utf-8")
     if md_header in current_content:
         new_content = current_content.replace(md_header, md_header + md_row)
     else:
