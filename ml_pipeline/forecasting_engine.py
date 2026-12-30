@@ -33,7 +33,7 @@ def load_weekly_revenue_series(path=DATA_PATH):
         pd.DataFrame: A DataFrame containing 'Week_End' and 'Revenue' columns.
     """
     print(f"[Forecasting] Loading real retail dataset: {path}...")
-    df = pd.read_csv(path)
+    df = pd.read_csv(path, encoding="utf-8")
     df = df.dropna(subset=["CustomerID"]).copy()
     df["InvoiceDate"] = pd.to_datetime(df["InvoiceDate"])
     df = df[(df["Quantity"] > 0) & (df["UnitPrice"] > 0)].copy()
@@ -236,7 +236,7 @@ def run_rolling_origin_backtest():
 
     df_eval = pd.DataFrame(fold_records)
     eval_path = os.path.join(OUTPUT_DIR, "forecast_rolling_eval.csv")
-    df_eval.to_csv(eval_path, index=False)
+    df_eval.to_csv(eval_path, index=False, encoding="utf-8")
 
     # Average performance across all 3 folds
     overall_summary = df_eval.groupby("model").agg(
@@ -246,7 +246,7 @@ def run_rolling_origin_backtest():
     ).reset_index().sort_values("mean_rmse")
 
     summary_path = os.path.join(OUTPUT_DIR, "forecast_model_summary.csv")
-    overall_summary.round(2).to_csv(summary_path, index=False)
+    overall_summary.round(2).to_csv(summary_path, index=False, encoding="utf-8")
 
     print("\n" + "="*75)
     print("OVERALL ROLLING-ORIGIN BACKTEST PERFORMANCE (AVERAGE OVER 3 FOLDS):")
