@@ -13,13 +13,13 @@ class TestRunAll(unittest.TestCase):
 
     @patch("subprocess.run")
     def test_run_step_success(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=0)
+        mock_run.return_value.returncode = 0
         run_step("Test Step", [sys.executable, "--version"])
         mock_run.assert_called_once_with([sys.executable, "--version"], check=False)
 
     @patch("subprocess.run")
     def test_run_step_failure(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=42)
+        mock_run.return_value.returncode = 42
         with self.assertRaises(SystemExit) as cm:
             run_step("Failed Step", [sys.executable, "script.py"])
         self.assertEqual(cm.exception.code, 42)
